@@ -1,0 +1,1718 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>白猫套路库 · 个人雅思英语练习资料库</title>
+<meta name="description" content="可检索、可演练、可成长的个人雅思口语与英语表达资料库：24个高频句子骨架、真题范文配方、方法论拆解与30天打卡工作台。">
+<style>
+:root{
+  --paper:#f7f5f0;
+  --card:#fffdf9;
+  --surface-2:#f0ede6;
+  --surface-3:#e8e4da;
+  --ink:#1c1c1a;
+  --ink-2:#4a4a45;
+  --ink-3:#82827a;
+  --line:#dedad1;
+  --line-strong:#c9c4b8;
+  --accent:#1f6f5c;
+  --accent-hover:#165445;
+  --accent-soft:#e6efe9;
+  --warm:#b4552d;
+  --warm-soft:#f7eae3;
+  --gold:#a87619;
+  --gold-soft:#f8efda;
+  --danger:#b83b3b;
+  --danger-soft:#faeaea;
+  --shadow:0 2px 10px rgba(28,28,26,.05);
+  --shadow-lg:0 16px 40px rgba(28,28,26,.14);
+  --mono:"SF Mono",Menlo,Consolas,"Courier New",monospace;
+  --serif:Georgia,"Times New Roman",serif;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  --radius:6px;
+}
+[data-theme="dark"]{
+  --paper:#161614;
+  --card:#1f1f1c;
+  --surface-2:#272723;
+  --surface-3:#31302b;
+  --ink:#ece9e1;
+  --ink-2:#b6b2a7;
+  --ink-3:#807d73;
+  --line:#302f2a;
+  --line-strong:#46453e;
+  --accent:#4fb398;
+  --accent-hover:#65c6ac;
+  --accent-soft:#1a302a;
+  --warm:#df8259;
+  --warm-soft:#34221a;
+  --gold:#dfb04b;
+  --gold-soft:#302716;
+  --danger:#e06c6c;
+  --danger-soft:#361f1f;
+  --shadow:0 2px 12px rgba(0,0,0,.28);
+  --shadow-lg:0 18px 44px rgba(0,0,0,.55);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  background:var(--paper);
+  color:var(--ink);
+  font-family:var(--sans);
+  line-height:1.68;
+  -webkit-font-smoothing:antialiased;
+  min-height:100vh;
+  transition:background .2s ease,color .2s ease;
+}
+button,input,select,textarea{font-family:inherit;color:inherit}
+button{cursor:pointer;border:none;background:none}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+
+/* ---------- Topbar ---------- */
+.topbar{
+  position:sticky;top:0;z-index:40;
+  background:color-mix(in srgb, var(--paper) 92%, transparent);
+  backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line);
+}
+.topbar-inner{
+  max-width:1080px;margin:0 auto;padding:0 20px;
+  min-height:58px;display:flex;align-items:center;justify-content:space-between;gap:10px;
+}
+.brand{display:flex;align-items:center;gap:9px;padding:8px 0;flex-shrink:0}
+.brand-mark{
+  width:28px;height:28px;border-radius:5px;
+  background:var(--accent);color:#fff;
+  display:grid;place-items:center;font-family:var(--mono);font-size:12px;font-weight:700;letter-spacing:-.04em;
+}
+[data-theme="dark"] .brand-mark{color:#111}
+.brand-title{font-size:14.5px;font-weight:700;letter-spacing:-.01em;white-space:nowrap}
+.brand-sub{font-family:var(--mono);font-size:10px;color:var(--ink-3);letter-spacing:.06em;text-transform:uppercase;display:block;line-height:1.2}
+
+.nav-tabs{display:flex;align-items:center;gap:2px;overflow-x:auto;scrollbar-width:none}
+.nav-tabs::-webkit-scrollbar{display:none}
+.nav-tab{
+  padding:7px 10px;border-radius:var(--radius);font-size:13px;font-weight:500;
+  color:var(--ink-2);display:inline-flex;align-items:center;gap:5px;white-space:nowrap;
+  transition:background .15s,color .15s;
+}
+.nav-tab:hover{background:var(--surface-2);color:var(--ink)}
+.nav-tab.active{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.nav-tab .badge{
+  font-family:var(--mono);font-size:10px;padding:1px 5px;border-radius:99px;
+  background:var(--surface-2);color:var(--ink-3);
+}
+.nav-tab.active .badge{background:var(--accent);color:#fff}
+[data-theme="dark"] .nav-tab.active .badge{color:#111}
+
+.top-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.icon-btn{
+  height:32px;padding:0 9px;border-radius:var(--radius);
+  border:1px solid var(--line);background:var(--card);color:var(--ink-2);
+  font-size:12px;font-weight:500;display:inline-flex;align-items:center;gap:5px;
+  transition:border-color .15s,background .15s,color .15s;white-space:nowrap;
+}
+.icon-btn:hover{border-color:var(--line-strong);color:var(--ink);background:var(--surface-2)}
+.icon-btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.icon-btn.primary:hover{background:var(--accent-hover);border-color:var(--accent-hover)}
+[data-theme="dark"] .icon-btn.primary{color:#111;font-weight:600}
+
+/* ---------- Main Wrapper ---------- */
+.wrap{max-width:1080px;margin:0 auto;padding:28px 24px 88px}
+
+/* ---------- Hero Banner ---------- */
+.hero{
+  padding:28px 0 26px;border-bottom:1px solid var(--line);margin-bottom:26px;
+  display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;
+}
+.hero-left{max-width:640px}
+.kicker{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin-bottom:10px}
+.hero h1{font-size:32px;line-height:1.22;font-weight:700;letter-spacing:-.02em;margin-bottom:10px}
+.hero h1 em{font-style:normal;color:var(--accent)}
+.hero .sub{font-size:14.5px;color:var(--ink-2)}
+
+.stats-strip{
+  display:grid;grid-template-columns:repeat(4,minmax(84px,1fr));gap:1px;
+  background:var(--line);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;
+  min-width:340px;
+}
+.stat-cell{background:var(--card);padding:11px 14px;text-align:left}
+.stat-val{font-family:var(--mono);font-size:20px;font-weight:700;color:var(--ink);line-height:1.2}
+.stat-val.accent{color:var(--accent)}
+.stat-lbl{font-size:11px;color:var(--ink-3);margin-top:2px;display:block}
+
+/* ---------- Views ---------- */
+.view{display:none}
+.view.active{display:block;animation:fadeIn .18s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+/* ---------- Toolbar ---------- */
+.toolbar{
+  display:flex;flex-direction:column;gap:12px;margin-bottom:22px;
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;
+}
+.toolbar-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.search-box{
+  flex:1;min-width:220px;position:relative;display:flex;align-items:center;
+}
+.search-box input{
+  width:100%;height:38px;padding:0 36px 0 36px;border-radius:var(--radius);
+  border:1px solid var(--line);background:var(--paper);font-size:13.5px;
+  transition:border-color .15s;
+}
+.search-box input:focus{outline:none;border-color:var(--accent)}
+.search-icon{position:absolute;left:11px;color:var(--ink-3);font-size:14px;pointer-events:none}
+.search-kbd{
+  position:absolute;right:10px;font-family:var(--mono);font-size:10.5px;
+  padding:1px 6px;border-radius:4px;border:1px solid var(--line);color:var(--ink-3);background:var(--card);
+  pointer-events:none;
+}
+.filter-pills{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.pill{
+  padding:5px 11px;border-radius:99px;font-size:12px;font-weight:500;
+  border:1px solid var(--line);background:var(--paper);color:var(--ink-2);
+  transition:all .15s;white-space:nowrap;
+}
+.pill:hover{border-color:var(--line-strong);color:var(--ink)}
+.pill.active{background:var(--accent);border-color:var(--accent);color:#fff}
+[data-theme="dark"] .pill.active{color:#111;font-weight:600}
+.pill.warm.active{background:var(--warm);border-color:var(--warm);color:#fff}
+.pill.gold.active{background:var(--gold);border-color:var(--gold);color:#fff}
+.divider-v{display:none}
+.filter-subrow{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;width:100%}
+
+/* ---------- Category Header ---------- */
+.cat-group{margin-bottom:32px}
+.cat-header{
+  display:flex;align-items:baseline;justify-content:space-between;gap:12px;
+  margin-bottom:14px;padding-bottom:8px;border-bottom:1px solid var(--line);
+}
+.cat-title{font-size:15.5px;font-weight:700;color:var(--ink);display:flex;align-items:center;gap:8px}
+.cat-code{
+  font-family:var(--mono);font-size:11px;padding:2px 7px;border-radius:4px;
+  background:var(--accent-soft);color:var(--accent);font-weight:600;
+}
+.cat-count{font-family:var(--mono);font-size:11.5px;color:var(--ink-3)}
+
+/* ---------- Template Cards ---------- */
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.card{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:18px 18px 14px;display:flex;flex-direction:column;gap:10px;
+  box-shadow:var(--shadow);transition:border-color .15s,transform .15s;
+}
+.card:hover{border-color:var(--line-strong)}
+.card.mastered{border-left:3px solid var(--accent)}
+.card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.card-title-wrap{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.card-name{font-size:16px;font-weight:700;color:var(--ink)}
+.card-id{font-family:var(--mono);font-size:10.5px;color:var(--ink-3);letter-spacing:.04em}
+.custom-badge{
+  font-family:var(--mono);font-size:10px;padding:1px 6px;border-radius:3px;
+  background:var(--warm-soft);color:var(--warm);font-weight:600;
+}
+.card-actions{display:flex;align-items:center;gap:2px;flex-shrink:0}
+.mini-btn{
+  width:28px;height:28px;border-radius:5px;display:grid;place-items:center;
+  color:var(--ink-3);font-size:13.5px;transition:background .15s,color .15s;
+}
+.mini-btn:hover{background:var(--surface-2);color:var(--ink)}
+.mini-btn.fav.active{color:var(--gold)}
+
+.bone{
+  font-family:var(--mono);font-size:12.5px;line-height:1.7;
+  background:var(--surface-2);border-left:2.5px solid var(--accent);
+  padding:10px 12px;border-radius:0 4px 4px 0;color:var(--ink);
+  white-space:pre-wrap;word-break:break-word;
+}
+.blank-slot{
+  display:inline-block;padding:0 5px;margin:0 1px;border-radius:3px;
+  background:var(--accent-soft);color:var(--accent);font-weight:600;
+  border-bottom:1.5px dashed var(--accent);line-height:1.4;
+}
+.use{font-size:12.5px;color:var(--ink-3)}
+.use b{color:var(--accent);font-weight:600}
+.eg{font-size:13.5px;color:var(--ink-2);line-height:1.62}
+.eg .en{display:block;font-family:var(--serif);color:var(--ink);margin-bottom:3px;font-size:14px}
+
+.note-box{
+  background:var(--gold-soft);border-left:2px solid var(--gold);
+  padding:8px 10px;border-radius:0 4px 4px 0;font-size:12.5px;color:var(--ink-2);
+}
+.note-box-head{font-family:var(--mono);font-size:10.5px;color:var(--gold);font-weight:600;margin-bottom:2px;display:flex;justify-content:space-between}
+.note-editor{display:none;margin-top:4px}
+.note-editor.open{display:block}
+.note-editor textarea{
+  width:100%;min-height:66px;padding:8px 10px;border-radius:5px;
+  border:1px solid var(--line-strong);background:var(--paper);font-size:12.5px;resize:vertical;
+}
+.note-editor textarea:focus{outline:none;border-color:var(--accent)}
+.note-editor-actions{display:flex;justify-content:flex-end;gap:6px;margin-top:6px}
+
+.card-foot{
+  margin-top:auto;padding-top:10px;border-top:1px dashed var(--line);
+  display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;
+}
+.mastery-group{display:inline-flex;background:var(--surface-2);border-radius:5px;padding:2px;gap:2px}
+.mastery-btn{
+  font-size:11px;padding:3px 8px;border-radius:4px;color:var(--ink-3);transition:all .15s;
+}
+.mastery-btn:hover{color:var(--ink)}
+.mastery-btn.active[data-level="0"]{background:var(--card);color:var(--ink-2);box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.mastery-btn.active[data-level="1"]{background:var(--gold-soft);color:var(--gold);font-weight:600}
+.mastery-btn.active[data-level="2"]{background:var(--accent);color:#fff;font-weight:600}
+[data-theme="dark"] .mastery-btn.active[data-level="2"]{color:#111}
+
+.foot-link{font-size:11.5px;color:var(--ink-3);padding:3px 6px;border-radius:4px}
+.foot-link:hover{background:var(--surface-2);color:var(--accent)}
+
+/* ---------- Sample Answers Tab ---------- */
+.answer-list{display:flex;flex-direction:column;gap:16px}
+.answer-card{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:20px 22px;box-shadow:var(--shadow);
+}
+.answer-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:10px}
+.answer-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.tag{
+  display:inline-flex;align-items:center;gap:4px;
+  font-family:var(--mono);font-size:10.5px;padding:2px 8px;border-radius:4px;
+  background:var(--accent-soft);color:var(--accent);white-space:nowrap;font-weight:500;
+}
+.tag.warm{background:var(--warm-soft);color:var(--warm)}
+.tag.neutral{background:var(--surface-2);color:var(--ink-2)}
+.tag.clickable{cursor:pointer;transition:opacity .15s}
+.tag.clickable:hover{opacity:.8;text-decoration:underline}
+.answer-q-en{font-family:var(--serif);font-size:17px;font-weight:700;color:var(--ink);line-height:1.4}
+.answer-q-cn{font-size:13px;color:var(--ink-3);margin-top:2px}
+.answer-body{
+  margin:14px 0 12px;padding:14px 16px;background:var(--surface-2);border-radius:5px;
+  font-family:var(--serif);font-size:15px;line-height:1.75;color:var(--ink);white-space:pre-wrap;
+}
+.answer-notes{font-size:13px;color:var(--ink-2);line-height:1.65;margin-bottom:12px}
+.answer-recipes{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding-top:10px;border-top:1px dashed var(--line)}
+.recipe-label{font-family:var(--mono);font-size:10.5px;color:var(--ink-3);margin-right:4px}
+
+/* ---------- Prose / Method / Cases ---------- */
+.prose-section{margin-bottom:46px}
+.prose-section h2{font-size:21px;font-weight:700;letter-spacing:-.01em;margin-bottom:8px;display:flex;align-items:baseline;gap:10px}
+.prose-section h2 .num{font-family:var(--mono);font-size:12px;color:var(--accent);font-weight:600;letter-spacing:.08em}
+.lede{color:var(--ink-2);font-size:14.5px;margin-bottom:20px;max-width:740px}
+
+table{width:100%;border-collapse:collapse;font-size:13.5px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+th{text-align:left;font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);font-weight:600;padding:11px 14px;background:var(--surface-2);border-bottom:1px solid var(--line-strong)}
+td{padding:12px 14px;border-bottom:1px solid var(--line);color:var(--ink-2);vertical-align:top}
+tr:last-child td{border-bottom:none}
+td:first-child{color:var(--ink);font-weight:600}
+
+.principles{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;margin:16px 0}
+.pr{background:var(--card);padding:20px}
+.pr .n{font-family:var(--mono);font-size:11px;color:var(--accent);letter-spacing:.1em;margin-bottom:6px;font-weight:600}
+.pr h4{font-size:15px;margin-bottom:6px;font-weight:700}
+.pr p{font-size:13.5px;margin:0;color:var(--ink-2)}
+blockquote{border-left:2.5px solid var(--accent);padding:6px 16px;color:var(--ink-2);font-size:14px;margin:16px 0;font-style:italic;background:var(--surface-2);border-radius:0 4px 4px 0}
+
+.case{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px 22px;margin-bottom:16px}
+.case-head{display:flex;gap:12px;align-items:baseline;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.case-head .cid{font-family:var(--mono);font-size:11px;color:var(--accent);font-weight:600;letter-spacing:.06em;white-space:nowrap}
+.case-head h4{font-size:16px;font-weight:700}
+.flow{display:grid;grid-template-columns:64px 1fr;gap:10px 14px;font-size:13.5px}
+.flow dt{font-family:var(--mono);font-size:11px;color:var(--ink-3);padding-top:2px;font-weight:600}
+.flow dd{color:var(--ink-2);margin:0}
+.flow dd code,.pr code{font-family:var(--mono);font-size:12px;background:var(--surface-2);padding:1px 5px;border-radius:3px;color:var(--ink)}
+.punch{background:var(--accent-soft);border-left:2.5px solid var(--accent);padding:11px 14px;font-size:13px;color:var(--ink);margin-top:14px;border-radius:0 4px 4px 0}
+
+/* ---------- 30-Day Tracker ---------- */
+.tracker-card{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:20px 22px;margin-bottom:24px;
+}
+.tracker-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.tracker-progress{height:7px;background:var(--surface-2);border-radius:99px;overflow:hidden;margin-bottom:16px}
+.tracker-progress-fill{height:100%;background:var(--accent);border-radius:99px;transition:width .25s ease}
+.day-grid{display:grid;grid-template-columns:repeat(10,1fr);gap:8px}
+.day-cell{
+  aspect-ratio:1.2;border-radius:5px;border:1px solid var(--line);background:var(--paper);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  font-family:var(--mono);font-size:12px;color:var(--ink-2);transition:all .15s;
+}
+.day-cell:hover{border-color:var(--accent);color:var(--accent)}
+.day-cell.done{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+[data-theme="dark"] .day-cell.done{color:#111}
+.day-cell small{font-size:9px;opacity:.75}
+
+.plan{border:1px solid var(--line);background:var(--card);border-radius:var(--radius);overflow:hidden;margin-bottom:18px}
+.plan-row{display:grid;grid-template-columns:84px 1fr 1fr;border-bottom:1px solid var(--line)}
+.plan-row:last-child{border-bottom:none}
+.plan-row.head{background:var(--surface-2)}
+.plan-row.head div{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);padding:10px 14px;font-weight:600}
+.plan-row div{padding:12px 14px;font-size:13.5px;color:var(--ink-2)}
+.plan-row div:first-child{font-family:var(--mono);font-size:12px;color:var(--accent);border-right:1px solid var(--line);font-weight:600}
+.plan-row div:nth-child(2){border-right:1px solid var(--line)}
+
+.note-warn{
+  border:1px solid var(--line);border-left:3px solid var(--warm);
+  background:var(--warm-soft);padding:16px 18px;font-size:13.5px;color:var(--ink);
+  border-radius:var(--radius);line-height:1.75;
+}
+.note-warn b{color:var(--warm)}
+
+/* ---------- Modals ---------- */
+.modal-backdrop{
+  position:fixed;inset:0;z-index:100;background:rgba(15,15,13,.56);backdrop-filter:blur(3px);
+  display:none;align-items:center;justify-content:center;padding:20px;
+}
+.modal-backdrop.open{display:flex}
+.modal{
+  background:var(--card);border:1px solid var(--line);border-radius:10px;
+  width:100%;max-width:600px;max-height:90vh;display:flex;flex-direction:column;
+  box-shadow:var(--shadow-lg);overflow:hidden;
+}
+.modal-head{
+  padding:16px 20px;border-bottom:1px solid var(--line);
+  display:flex;justify-content:space-between;align-items:center;
+}
+.modal-head h3{font-size:16px;font-weight:700}
+.modal-body{padding:18px 20px;overflow-y:auto;display:flex;flex-direction:column;gap:14px}
+.modal-foot{
+  padding:14px 20px;border-top:1px solid var(--line);background:var(--surface-2);
+  display:flex;justify-content:space-between;align-items:center;gap:10px;
+}
+.field{display:flex;flex-direction:column;gap:5px}
+.field label{font-size:12px;font-weight:600;color:var(--ink-2);display:flex;justify-content:space-between}
+.field label span{font-weight:400;color:var(--ink-3);font-size:11px}
+.field input,.field select,.field textarea{
+  width:100%;padding:9px 11px;border-radius:var(--radius);
+  border:1px solid var(--line-strong);background:var(--paper);font-size:13.5px;
+}
+.field textarea{min-height:82px;resize:vertical;line-height:1.6}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--accent)}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+.recipe-picker{
+  display:flex;flex-wrap:wrap;gap:6px;max-height:130px;overflow-y:auto;
+  padding:8px;border:1px solid var(--line);border-radius:var(--radius);background:var(--paper);
+}
+.recipe-chip{
+  font-size:11.5px;padding:3px 8px;border-radius:4px;border:1px solid var(--line);
+  background:var(--card);color:var(--ink-2);cursor:pointer;user-select:none;
+}
+.recipe-chip.selected{background:var(--accent);border-color:var(--accent);color:#fff}
+[data-theme="dark"] .recipe-chip.selected{color:#111;font-weight:600}
+
+/* ---------- Drill Modal ---------- */
+.drill-timer{
+  font-family:var(--mono);font-size:36px;font-weight:700;color:var(--accent);
+  text-align:center;letter-spacing:.04em;padding:10px 0;
+}
+.drill-controls{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+
+/* ---------- Empty State & Toast ---------- */
+.empty{
+  text-align:center;padding:48px 20px;border:1px dashed var(--line-strong);
+  border-radius:var(--radius);color:var(--ink-3);background:var(--card);
+}
+.empty p{margin-bottom:14px;font-size:14px}
+.toast{
+  position:fixed;bottom:24px;right:24px;z-index:200;
+  background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:6px;
+  font-size:13px;font-weight:500;box-shadow:var(--shadow-lg);
+  opacity:0;transform:translateY(10px);pointer-events:none;transition:all .2s ease;
+}
+.toast.show{opacity:1;transform:none}
+
+.btn-danger{color:var(--danger);padding:6px 10px;border-radius:5px;font-size:12.5px}
+.btn-danger:hover{background:var(--danger-soft)}
+
+footer{
+  margin-top:56px;border-top:1px solid var(--line);padding-top:20px;
+  font-size:12px;color:var(--ink-3);font-family:var(--mono);line-height:1.9;
+  display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;
+}
+
+@media (max-width:820px){
+  .topbar-inner{flex-wrap:wrap;padding:8px 16px}
+  .grid,.principles,.field-row{grid-template-columns:1fr}
+  .stats-strip{min-width:100%;grid-template-columns:repeat(4,1fr)}
+  .day-grid{grid-template-columns:repeat(6,1fr)}
+  .hero h1{font-size:26px}
+  .wrap{padding:20px 16px 72px}
+  .plan-row{grid-template-columns:68px 1fr}
+  .plan-row div:nth-child(3),.plan-row.head div:nth-child(3){display:none}
+}
+@media print{
+  .topbar,.toolbar,.card-actions,.card-foot,.top-actions,.tracker-card button,.modal-backdrop,.toast{display:none !important}
+  body{background:#fff;color:#000}
+  .view{display:block !important;margin-bottom:32px}
+  .card,.answer-card,.case,.pr{break-inside:avoid;box-shadow:none}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="brand-mark">BM</div>
+      <div>
+        <div class="brand-title">白猫套路库</div>
+        <span class="brand-sub">IELTS Practice Vault</span>
+      </div>
+    </div>
+
+    <nav class="nav-tabs" id="navTabs" role="tablist">
+      <button class="nav-tab active" data-view="templates" role="tab">套路库 <span class="badge" id="badgeTemplates">24</span></button>
+      <button class="nav-tab" data-view="answers" role="tab">真题与范文 <span class="badge" id="badgeAnswers">10</span></button>
+      <button class="nav-tab" data-view="method" role="tab">方法与拆解</button>
+      <button class="nav-tab" data-view="plan" role="tab">30天打卡 <span class="badge" id="badgeDays">0/30</span></button>
+    </nav>
+
+    <div class="top-actions">
+      <button class="icon-btn" id="btnDrill" title="随机抽一道题/套路开始计时演练">🎲 随机抽题</button>
+      <button class="icon-btn" id="btnData" title="导入导出 JSON 备份与数据管理">💾 数据</button>
+      <button class="icon-btn" id="btnTheme" title="切换纸墨日间 / 深夜台灯主题">🌓</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <div class="hero-left">
+      <div class="kicker">IELTS Speaking · Personal Knowledge Vault</div>
+      <h1>白猫套路库 · <em>雅思练习资料库</em></h1>
+      <p class="sub">从真实英语里偷骨架，用自己的内容填空。支持<strong>秒搜筛选、个人造句笔记、真题范文配方管理、30天打卡</strong>与一键 JSON 备份。</p>
+    </div>
+    <div class="stats-strip" id="statsStrip">
+      <div class="stat-cell"><div class="stat-val" id="statTotal">24</div><span class="stat-lbl">总套路骨架</span></div>
+      <div class="stat-cell"><div class="stat-val accent" id="statMastered">0</div><span class="stat-lbl">已掌握</span></div>
+      <div class="stat-cell"><div class="stat-val" id="statAnswers">10</div><span class="stat-lbl">真题范文</span></div>
+      <div class="stat-cell"><div class="stat-val" id="statDays">0/30</div><span class="stat-lbl">打卡进度</span></div>
+    </div>
+  </section>
+
+  <!-- VIEW 1: TEMPLATES -->
+  <section class="view active" id="view-templates">
+    <div class="toolbar">
+      <div class="toolbar-row">
+        <div class="search-box">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="tplSearch" placeholder="搜索套路名、英文骨架、适用场景或你的个人笔记..." autocomplete="off">
+          <span class="search-kbd">/</span>
+        </div>
+        <button class="icon-btn primary" id="btnAddTemplate">+ 新增套路</button>
+      </div>
+      <div class="toolbar-row filter-subrow">
+        <div class="filter-pills" id="tplCatFilters">
+          <button class="pill active" data-cat="ALL">全部</button>
+          <button class="pill" data-cat="A">A · 表态让步</button>
+          <button class="pill" data-cat="B">B · 分类列举</button>
+          <button class="pill" data-cat="C">C · 对比取舍</button>
+          <button class="pill" data-cat="D">D · 因果解释</button>
+          <button class="pill" data-cat="E">E · 时间趋势</button>
+          <button class="pill" data-cat="F">F · 细节润色</button>
+          <button class="pill" data-cat="CUSTOM">自建分类</button>
+        </div>
+        <div class="filter-pills" id="tplStateFilters">
+          <button class="pill gold" data-state="fav">★ 仅收藏</button>
+          <button class="pill" data-state="unmastered">待练习</button>
+          <button class="pill" data-state="mastered">已掌握</button>
+          <button class="pill warm" data-state="hasnote">有我的造句</button>
+        </div>
+      </div>
+    </div>
+    <div id="templatesContainer"></div>
+  </section>
+
+  <!-- VIEW 2: SAMPLE ANSWERS & NOTES -->
+  <section class="view" id="view-answers">
+    <div class="toolbar">
+      <div class="toolbar-row">
+        <div class="search-box">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="ansSearch" placeholder="搜索真题问题、范文内容、话题标签或使用的套路..." autocomplete="off">
+        </div>
+        <button class="icon-btn primary" id="btnAddAnswer">+ 新增真题/范文</button>
+      </div>
+      <div class="toolbar-row">
+        <div class="filter-pills" id="ansPartFilters">
+          <button class="pill active" data-part="ALL">全部</button>
+          <button class="pill" data-part="Part 1">Part 1</button>
+          <button class="pill" data-part="Part 2">Part 2</button>
+          <button class="pill" data-part="Part 3">Part 3</button>
+          <button class="pill" data-part="护理健康">护理 / 健康</button>
+          <button class="pill" data-part="写作/其他">写作 / 其他</button>
+          <button class="pill gold" data-part="FAV">★ 仅收藏</button>
+        </div>
+      </div>
+    </div>
+    <div class="answer-list" id="answersContainer"></div>
+  </section>
+
+  <!-- VIEW 3: METHOD & CASES -->
+  <section class="view" id="view-method">
+    <div class="prose-section">
+      <h2><span class="num">01</span>这个体系到底在做什么</h2>
+      <p class="lede">它不是“每日一句”式的励志号，也不是题库答案搬运。四个栏目各司其职，构成一条从<strong>输入</strong>到<strong>输出</strong>的语言生产流水线。</p>
+      <table>
+        <thead><tr><th>栏目</th><th>在流水线上的位置</th><th>单篇结构</th></tr></thead>
+        <tbody>
+          <tr><td>每日套路（1–43+）</td><td>主力。把母语者的一句话抽成<strong>可填空的骨架</strong></td><td>真实素材原句 → 中文译文 → 挖空提炼模板 → 套 2 个真题 → 留思考题</td></tr>
+          <tr><td>每日句型（1–30+）</td><td>零件。单个语法句型精讲，粒度更细</td><td>外刊原句 → 提炼句型 → 说明“用在哪类观点上” → 示范</td></tr>
+          <tr><td>雅思口语万金油（1–20+）</td><td>兜底。任何题都能塞的“万能理由”</td><td>一个通用解释（因人而异 / 冥想减压 / 社交属性…）+ 多题挪用示范</td></tr>
+          <tr><td>话题范文（按季题库）</td><td>成品。模板的组装车间</td><td>考官问 + 范文答，<span class="tag">每条答案末尾标注“配方标签”</span></td></tr>
+        </tbody>
+      </table>
+      <p style="margin-top:14px;font-size:13.5px;color:var(--ink-3)">关键设计：<strong>范文里每条答案都带着“配方标签”</strong>——答案不是背来的，是由 2–4 个模板拼出来的。同一个 Part 3 答案往往 = 一个表态套路 + 一个分类套路 + 一个升华套路。</p>
+    </div>
+
+    <div class="prose-section">
+      <h2><span class="num">02</span>四条底层方法论</h2>
+      <p class="lede">这套底层原则比模板本身更值钱，也是你以后往这个资料库里补充新素材的筛选标准。</p>
+      <div class="principles">
+        <div class="pr"><div class="n">P1</div><h4>素材必须是真实英语，不是教材英语</h4><p>来源清单：YouTube 视频、播客（Crime Junkie）、TED 演讲、《The Distracted Mind》《Never Eat Alone》等通俗学术书、外刊、托福 TPO、美剧《老友记》。底层是克拉申的可理解性输入（i+1）：材料略高于当前水平，靠上下文吃得下。</p></div>
+        <div class="pr"><div class="n">P2</div><h4>以“句子骨架”为单位积累，不以单词为单位</h4><p>永远是一整句 → 挖几个空 → 变成 <code>A is very patient and … one step at a time</code> 这样的壳。考场上输出的单位是句子不是词。背 500 个词拼不出一句地道话，背 20 个骨架能应付 20 类题。</p></div>
+        <div class="pr"><div class="n">P3</div><h4>一个模板必须能跨题、跨考试复用</h4><p>硬标准：同一个“过犹不及”模板，能答健身、拍照、看电视。不能复用的句子再漂亮也不收——挑的是<strong>论证结构</strong>而非考试技巧。</p></div>
+        <div class="pr"><div class="n">P4</div><h4>每天强制一次输出，闭环极短</h4><p>没有宏大计划，只有“今天学一个、今天用一次”。单次投入 10–15 分钟，但天天开口并录音复盘。</p></div>
+      </div>
+      <blockquote>“套路这东西我一向是拿来主义的。” —— 不发明表达，只在真实语料里“打猎”，看到好句子就拆壳。</blockquote>
+    </div>
+
+    <div class="prose-section">
+      <h2><span class="num">03</span>五个经典样本拆解</h2>
+      <p class="lede">注意看<strong>素材 → 动作 → 骨架 → 套用</strong>四步，学会自己从外刊和播客里提炼新套路。</p>
+
+      <div class="case">
+        <div class="case-head"><span class="cid">样本 01</span><h4>套路 14「过犹不及」——最成功的一次提炼</h4></div>
+        <dl class="flow">
+          <dt>素材</dt><dd>YouTube 讲“打游戏的好处”视频，开头先让步：<code>too much of anything is bad, even broccoli</code>（任何东西过量都不好，连西兰花都是）。</dd>
+          <dt>动作</dt><dd>不记 broccoli 这个词，而是问：<strong>这句话能用在哪些题上？</strong>几乎全部“评价某事物”的题都可以先承认好处，再说过度有害。</dd>
+          <dt>骨架</dt><dd><code>Admittedly, ____. It is still important to know that too much of anything is bad, even broccoli. So if ____, the risks probably outweigh any benefits.</code></dd>
+          <dt>套用</dt><dd>每天健身 → <code>pump iron</code>；看电视 → <code>sit on the couch watching TV</code>；到处拍照 → <code>photograph everywhere without reading the situation</code>。三个题，一个壳。</dd>
+        </dl>
+        <div class="punch">自带<strong>让步 + 转折 + 结论</strong>三层逻辑；而 “even broccoli” 这个幽默细节让考官一天听 30 个考生也能记住你。</div>
+      </div>
+
+      <div class="case">
+        <div class="case-head"><span class="cid">样本 02</span><h4>套路 21「三类人」——Part 3 群体题通用解</h4></div>
+        <dl class="flow">
+          <dt>素材</dt><dd>YouTube 成瘾讨论（<code>Some become addicts as a way to...; others to...; still others to...</code>）与日常聊大学生忙什么的记录。</dd>
+          <dt>动作</dt><dd>两个毫不相干的素材看出<strong>同一个形状</strong>：把一群人拆成三拨，各给一个动机。</dd>
+          <dt>骨架</dt><dd><code>____ could be busy with a variety of things. Some ____, others ____, and still others ____. Whatever ____, it's important to ____.</code></dd>
+          <dt>套用</dt><dd>街市买什么、为什么不爱发表意见、闲暇时间怎么过、人们喜欢住哪——全都是高频群体行为题。</dd>
+        </dl>
+        <div class="punch">真正价值是<strong>抗空白</strong>。Part 3 最怕卡住，三类人结构让你立刻说出三句完整输出。</div>
+      </div>
+
+      <div class="case">
+        <div class="case-head"><span class="cid">样本 03</span><h4>套路 43「意义升华」——三段式，加分最快</h4></div>
+        <dl class="flow">
+          <dt>骨架</dt><dd><code>When I ____, I'm not just ____, but ____. That's how I ____.</code></dd>
+          <dt>逻辑</dt><dd>把普通行为从“表面行为”抬到“深层意义”，再落到“因此我获得了什么”。</dd>
+          <dt>套用</dt><dd>看地图 → 不只是找路，是在建立空间感；学外语 → 不只是学工具，是在用另一种文化视角看世界；坚持作息 → 培养自律。</dd>
+        </dl>
+        <div class="punch">全库复用率最高，专治“内容对但没有观点感”。<code>not just… but…</code> 本身就是抽象概括评分点。</div>
+      </div>
+
+      <div class="case">
+        <div class="case-head"><span class="cid">样本 04</span><h4>句型 29「不在于…而在于…」——从外刊偷深度</h4></div>
+        <dl class="flow">
+          <dt>素材</dt><dd>外刊结尾句：<code>Perhaps the solution lies not in perfect harmony, but in learning to navigate dissonance.</code></dd>
+          <dt>动作</dt><dd>保留 <code>lies not in A, but in B</code> 归因框架，用于阐述本质、关键、价值时否定一面、肯定另一面。</dd>
+          <dt>骨架</dt><dd><code>Perhaps the real ____ lies not in ____, but in ____.</code></dd>
+        </dl>
+        <div class="punch">6 分说 “because it is good”；7 分说 “the value lies not in X, but in Y”。换一个归因角度，语言复杂度自动跃升。</div>
+      </div>
+
+      <div class="case">
+        <div class="case-head"><span class="cid">样本 05</span><h4>组装示范：一个 Part 3 话题 = 六次“调库”</h4></div>
+        <p style="font-size:13.5px;color:var(--ink-2);margin-bottom:10px">「喜欢拍照的人」6 道 Part 3 完整英文范文已收录在 <strong>「真题与范文」</strong> 标签页中，每条都关联了对应骨架：</p>
+        <table>
+          <thead><tr><th>考官问题</th><th>调用模板</th><th>逻辑结构</th></tr></thead>
+          <tbody>
+            <tr><td>别人走进镜头，你怎么看</td><td><span class="tag">套路 01</span></td><td>反差开场 + 正面举例</td></tr>
+            <tr><td>游客为什么爱拍照</td><td><span class="tag">套路 43</span></td><td>意义升华</td></tr>
+            <tr><td>到处拍照都可以吗</td><td><span class="tag">套路 14</span></td><td>让步 + 过犹不及</td></tr>
+            <tr><td>人们常拍什么照片</td><td><span class="tag">套路 42</span></td><td>两大类细分</td></tr>
+            <tr><td>为什么有人热衷拍照</td><td><span class="tag">句型 29</span></td><td>不在于…而在于…</td></tr>
+            <tr><td>不停拍照有什么坏处</td><td><span class="tag">套路 11</span></td><td>挤占时间</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="prose-section">
+      <h2><span class="num">04</span>关于持续扩充这个资料库</h2>
+      <p class="lede" style="margin-bottom:10px">体系的本质是<em>有限模板 × 无限题目</em>：你不需要 300 篇零散文章，需要的是 24+ 个高频壳 + 你自己不断打磨的当季真题与专业语料。以后在公众号、YouTube、播客或外刊里看到好句子，随时点右上角 <strong>+ 新增套路</strong> 收入这个库，定期点 <strong>💾 数据 → 导出 JSON</strong> 留一份备份即可。</p>
+    </div>
+  </section>
+
+  <!-- VIEW 4: 30-DAY PLAN & NURSING -->
+  <section class="view" id="view-plan">
+    <div class="tracker-card">
+      <div class="tracker-head">
+        <div>
+          <h2 style="font-size:18px;font-weight:700">30 天每日开口打卡墙</h2>
+          <p style="font-size:13px;color:var(--ink-3);margin-top:2px">点击格子标记当天完成（每天 15 分钟：10 分钟输入 + 5 分钟出声录音）</p>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px">
+          <span style="font-family:var(--mono);font-size:13px;color:var(--accent);font-weight:700" id="trackerSummary">已完成 0 / 30 天</span>
+          <button class="icon-btn" id="btnResetDays" style="height:30px;font-size:12px">清空打卡</button>
+        </div>
+      </div>
+      <div class="tracker-progress"><div class="tracker-progress-fill" id="trackerBar" style="width:0%"></div></div>
+      <div class="day-grid" id="dayGrid"></div>
+    </div>
+
+    <div class="prose-section">
+      <h2><span class="num">01</span>三天一循环的执行节奏</h2>
+      <p class="lede">不要按编号顺序刷，按<strong>功能</strong>刷——先把手感最缺的那类补上。30 天吃透 10 个核心套路 + 10 个高频句型。</p>
+      <div class="plan">
+        <div class="plan-row head"><div>Day</div><div>输入（10 分钟）</div><div>输出（5 分钟，必须做）</div></div>
+        <div class="plan-row"><div>1</div><div>精读一个模板：抄骨架，遮住中文，只看英文壳，念 3 遍</div><div>拿当季题库 3 道题，各套一次，<strong>出声说</strong>并录音</div></div>
+        <div class="plan-row"><div>2</div><div>回听昨天的录音，标出卡顿处——那里就是缺词的地方</div><div>同一个模板换 3 道新题再说一次，要求不卡</div></div>
+        <div class="plan-row"><div>3</div><div>把两个模板拼成一条 40 秒的 Part 3 答案（如：反差 + 分类）</div><div>录一条完整答案，对照范文找差距</div></div>
+        <div class="plan-row"><div>4–27</div><div>重复上面三天循环，每次换一个新模板</div><div>每天必须有一条新录音，不许重录超过 2 次</div></div>
+        <div class="plan-row"><div>28–30</div><div>通读自建的模板卡，把所有“没印象”的划掉</div><div>模考：随机抽 6 道 Part 3，只用剩下的模板答完</div></div>
+      </div>
+      <div class="note-warn">
+        <b>三个坑，提前避开：</b><br>
+        1. <b>只抄不用</b>——这套方法的唯一开关是“当天开口”。不录音的积累等于没学。<br>
+        2. <b>模板堆砌</b>——一条答案最多拼 2 个模板。拼 4 个就变成念稿，流利度分会掉。<br>
+        3. <b>不看原文只听</b>——所有优质素材都是“读到的”或“对照过文本的”，纯盲听提炼骨架效率极低。
+      </div>
+    </div>
+
+    <div class="prose-section">
+      <h2><span class="num">02</span>迁移到你的专业：护理 / 健康话题</h2>
+      <p class="lede">考官很可能顺着 Part 1 的 study/work 追问健康、医院、老人。把公共骨架接到真实专业细节上，最容易拿高分。（对应完整英文范文已收录在「真题与范文」页）</p>
+      <table>
+        <thead><tr><th>高频真题</th><th>套哪个壳</th><th>专业细节填充思路</th></tr></thead>
+        <tbody>
+          <tr><td>Why do some elderly people refuse help?</td><td><span class="tag">套路 · 创伤回避</span></td><td>过往跌倒/住院经历 → 把“被照顾”和“失去自主”建立心理联结 → 一提就抗拒</td></tr>
+          <tr><td>Is it important for nurses to be patient?</td><td><span class="tag">套路 43 · 意义升华</span></td><td>耐心不是在等，而是在给病人保留尊严的时间 → that's how trust is built</td></tr>
+          <tr><td>Should families or institutions care for the elderly?</td><td><span class="tag">套路 · 并列互补</span></td><td>家庭给情感连续性，机构给专业与安全，work in tandem</td></tr>
+          <tr><td>Do people today take better care of their health?</td><td><span class="tag">套路 14 · 过犹不及</span></td><td>承认健康意识提升，但过度焦虑、过度检查也是问题</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer>
+    <div>白猫套路库 · 个人雅思练习资料库 · 所有编辑与笔记自动保存在当前浏览器本地</div>
+    <div>提示：按 <code>/</code> 快速搜索 · 定期点顶部「💾 数据」导出 JSON 备份</div>
+  </footer>
+</main>
+
+<!-- MODAL: ADD/EDIT TEMPLATE -->
+<div class="modal-backdrop" id="modalTemplate">
+  <div class="modal" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <h3 id="tplModalTitle">新增套路骨架</h3>
+      <button class="mini-btn" data-close="modalTemplate">✕</button>
+    </div>
+    <form id="formTemplate">
+      <div class="modal-body">
+        <input type="hidden" id="fTplUid">
+        <div class="field-row">
+          <div class="field">
+            <label>套路名称 *</label>
+            <input type="text" id="fTplName" required placeholder="例如：现实反差 / 过犹不及">
+          </div>
+          <div class="field">
+            <label>编号 / 来源 <span>可选</span></label>
+            <input type="text" id="fTplSource" placeholder="例如：自建 01 / 外刊经济学人">
+          </div>
+        </div>
+        <div class="field">
+          <label>功能分类 *</label>
+          <select id="fTplCat">
+            <option value="A">A · 表态 + 让步（观点题开场）</option>
+            <option value="B">B · 分类列举（群体/人们类问题）</option>
+            <option value="C">C · 对比与取舍（高级论证）</option>
+            <option value="D">D · 因果与解释（为什么类问题）</option>
+            <option value="E">E · 时间与趋势（变化类问题）</option>
+            <option value="F">F · 细节润色（让答案有质感）</option>
+            <option value="CUSTOM">自定义 · 我的专项语料</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>英文骨架 * <span>用 ____ 表示可替换的填空位</span></label>
+          <textarea id="fTplBone" required placeholder="例如：When I ____, I'm not just ____, but ____."></textarea>
+        </div>
+        <div class="field">
+          <label>适用场景 / 题型</label>
+          <input type="text" id="fTplUse" placeholder="例如：凡是问“这事有什么意义”的 Part 3 题">
+        </div>
+        <div class="field">
+          <label>示范英文例句</label>
+          <textarea id="fTplEgEn" style="min-height:64px" placeholder="完整的英文例句..."></textarea>
+        </div>
+        <div class="field">
+          <label>中文解析 / 亮点提示 <span>可选</span></label>
+          <input type="text" id="fTplEgCn" placeholder="一句话说明中文意思或亮点...">
+        </div>
+        <div class="field">
+          <label>我的造句 / 个人笔记 <span>可选</span></label>
+          <textarea id="fTplNote" style="min-height:64px" placeholder="写一句结合自己专业或生活的造句..."></textarea>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn-danger" id="btnDeleteTemplate" style="display:none">删除此套路</button>
+        <div style="display:flex;gap:8px;margin-left:auto">
+          <button type="button" class="icon-btn" data-close="modalTemplate">取消</button>
+          <button type="submit" class="icon-btn primary">保存套路</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL: ADD/EDIT SAMPLE ANSWER -->
+<div class="modal-backdrop" id="modalAnswer">
+  <div class="modal" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <h3 id="ansModalTitle">新增真题与范文</h3>
+      <button class="mini-btn" data-close="modalAnswer">✕</button>
+    </div>
+    <form id="formAnswer">
+      <div class="modal-body">
+        <input type="hidden" id="fAnsUid">
+        <div class="field-row">
+          <div class="field">
+            <label>所属板块 *</label>
+            <select id="fAnsPart">
+              <option value="Part 1">Part 1</option>
+              <option value="Part 2">Part 2</option>
+              <option value="Part 3" selected>Part 3</option>
+              <option value="护理健康">护理 / 健康</option>
+              <option value="写作/其他">写作 / 其他</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>话题标签 <span>例如：拍照 / 老人护理</span></label>
+            <input type="text" id="fAnsTopic" placeholder="例如：科技 / 教育 / 护理">
+          </div>
+        </div>
+        <div class="field">
+          <label>考官问题（英文）*</label>
+          <input type="text" id="fAnsQEn" required placeholder="例如：Why do some people prefer...">
+        </div>
+        <div class="field">
+          <label>问题中文简述 <span>可选</span></label>
+          <input type="text" id="fAnsQCn" placeholder="例如：为什么有些人更喜欢...">
+        </div>
+        <div class="field">
+          <label>调用的套路配方 <span>点击多选关联套路</span></label>
+          <div class="recipe-picker" id="recipePicker"></div>
+        </div>
+        <div class="field">
+          <label>英文范文 / 我的回答 *</label>
+          <textarea id="fAnsBody" required style="min-height:110px" placeholder="写下你的完整英文回答..."></textarea>
+        </div>
+        <div class="field">
+          <label>思路拆解 / 复盘笔记 <span>可选</span></label>
+          <textarea id="fAnsNote" style="min-height:60px" placeholder="记录卡顿词、替换表达或逻辑结构..."></textarea>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn-danger" id="btnDeleteAnswer" style="display:none">删除此条</button>
+        <div style="display:flex;gap:8px;margin-left:auto">
+          <button type="button" class="icon-btn" data-close="modalAnswer">取消</button>
+          <button type="submit" class="icon-btn primary">保存范文</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL: RANDOM DRILL -->
+<div class="modal-backdrop" id="modalDrill">
+  <div class="modal" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <h3>🎲 随机抽题演练</h3>
+      <button class="mini-btn" data-close="modalDrill">✕</button>
+    </div>
+    <div class="modal-body">
+      <div style="display:flex;gap:8px;justify-content:space-between;align-items:center;flex-wrap:wrap">
+        <div class="filter-pills">
+          <button class="pill active" id="drillModeTpl">抽一个套路造句</button>
+          <button class="pill" id="drillModeAns">抽一道真题作答</button>
+        </div>
+        <button class="icon-btn" id="btnNextDrill">🔄 换一题</button>
+      </div>
+      <div id="drillContent" style="background:var(--surface-2);padding:16px;border-radius:var(--radius)"></div>
+      <div class="drill-timer" id="drillTimer">00:45</div>
+      <div class="drill-controls">
+        <button class="icon-btn primary" id="btnTimerToggle">▶ 开始计时</button>
+        <button class="icon-btn" id="btnTimerReset">↺ 重置</button>
+        <button class="pill" data-sec="45">45s (Part 3)</button>
+        <button class="pill" data-sec="60">60s (准备)</button>
+        <button class="pill" data-sec="120">120s (Part 2)</button>
+      </div>
+      <div class="field">
+        <label>快速草稿 / 关键词 <span>可一键存入当前套路笔记</span></label>
+        <textarea id="drillScratch" style="min-height:66px" placeholder="记下你刚才卡顿的词，或写下你用这个骨架造出的句子..."></textarea>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="icon-btn" id="btnSaveDrillNote">💾 存入该套路笔记</button>
+      <button type="button" class="icon-btn primary" data-close="modalDrill">完成练习</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: DATA BACKUP & RESTORE -->
+<div class="modal-backdrop" id="modalData">
+  <div class="modal" role="dialog" aria-modal="true" style="max-width:520px">
+    <div class="modal-head">
+      <h3>💾 个人资料库数据管理</h3>
+      <button class="mini-btn" data-close="modalData">✕</button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:13.5px;color:var(--ink-2)">你的所有自定义套路、真题范文、个人造句笔记、收藏、掌握度和 30 天打卡记录均自动保存在当前浏览器的本地存储（localStorage）中。</p>
+      <div id="dataSummary" style="background:var(--surface-2);padding:12px 14px;border-radius:var(--radius);font-family:var(--mono);font-size:12px;color:var(--ink-2);line-height:1.8"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <button class="icon-btn primary" id="btnExportJson" style="justify-content:center;height:40px">⬇ 导出 JSON 备份</button>
+        <button class="icon-btn" id="btnImportTrigger" style="justify-content:center;height:40px">⬆ 导入 JSON 恢复</button>
+        <input type="file" id="fileImportJson" accept=".json,application/json" style="display:none">
+      </div>
+      <div style="padding-top:10px;border-top:1px dashed var(--line);display:flex;justify-content:space-between;align-items:center">
+        <span style="font-size:12px;color:var(--ink-3)">更换设备时，先导出 JSON 再在新设备导入即可无缝迁移。</span>
+        <button class="btn-danger" id="btnFactoryReset">恢复默认</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  'use strict';
+
+  const STORAGE_KEY = 'ielts_baimao_vault_v1';
+  const THEME_KEY = 'ielts_baimao_theme';
+
+  const CATEGORIES = {
+    A: 'A · 表态 + 让步（观点题开场，先立后转）',
+    B: 'B · 分类列举（“群体/人们”类问题，防止大脑空白）',
+    C: 'C · 对比与取舍（比“我觉得”高级得多的论证）',
+    D: 'D · 因果与解释（“为什么”类问题的多种打法）',
+    E: 'E · 时间与趋势（“变化”类问题专用）',
+    F: 'F · 细节润色（让答案有质感，不空）',
+    CUSTOM: '自建 · 我的专项语料与套路'
+  };
+
+  const DEFAULT_TEMPLATES = [
+    {uid:'t01',cat:'A',name:'现实反差',source:'套路 01',bone:"We might like to imagine that ____, but that's far from the case. ____",use:'凡是“大家都以为…其实不然”的题。教育、习惯、社会现象',egEn:"We might like to imagine that the earlier a child starts learning a language, the better, but that's far from the case.",egCn:'动机和师资比“早”重要得多。',note:'',fav:false,mastery:0,custom:false},
+    {uid:'t02',cat:'A',name:'过犹不及',source:'套路 14',bone:'Admittedly, ____. It is still important to know that too much of anything is bad, even broccoli. So if ____, the risks probably outweigh any benefits.',use:'评价某习惯/现象的好坏，或 A/B 选择题的“都不极端”',egEn:'Admittedly, taking photos in public is usually harmless. It is still important to know that too much of anything is bad, even broccoli.',egCn:'不看场合地拍，风险就超过好处。',note:'',fav:true,mastery:0,custom:false},
+    {uid:'t03',cat:'A',name:'意义升华',source:'套路 43',bone:"When I ____, I'm not just ____, but ____. That's how I ____.",use:'任何“这事有什么意义”的题。最高频的加分结构，把行为拔高一层',egEn:"When I stick to a daily routine, I'm not just managing my time, but cultivating self-discipline. That's how I minimize procrastination.",egCn:'把普通行为从表面抬升到深层意义。',note:'',fav:true,mastery:0,custom:false},
+    {uid:'t04',cat:'A',name:'本质归因',source:'句型 29',bone:'Perhaps the real ____ lies not in ____, but in ____.',use:'Part 3 深水区。问“根本原因/解决之道是什么”时用，立刻显得有思想',egEn:'Perhaps the solution lies not in perfect harmony, but in learning to navigate dissonance.',egCn:'否定浅层归因，提出更深层本质。',note:'',fav:false,mastery:0,custom:false},
+
+    {uid:'t05',cat:'B',name:'三类人',source:'套路 21',bone:"____ could be busy with a variety of things. Some ____, others ____, and still others ____. Whatever ____, it's important to ____.",use:'What do people usually… / Why do some people…。Part 3 出现率最高的题眼',egEn:'Some become addicts as a way to self-medicate depression; others to cope with stressful jobs; still others to ward off the pain of aimlessness.',egCn:'把一群人拆成三拨，防大脑空白。',note:'',fav:true,mastery:0,custom:false},
+    {uid:'t06',cat:'B',name:'两大类细分',source:'套路 42',bone:'a variety of ____ ranging from A like ____ and ____, to B like ____ and ____',use:'What kinds of… / What do you usually…。比“三类人”更省时间，词汇要求更高',egEn:'I do a variety of things in my spare time ranging from indoor activities like reading novels, to outdoor ones like hiking.',egCn:'两极范围列举，自然展现词汇广度。',note:'',fav:false,mastery:0,custom:false},
+    {uid:'t07',cat:'B',name:'因人而异',source:'万金油 19',bone:'It is hard to make a generalization on ____, since it can vary based on ____. Some tend to ____, while others ____. Ultimately, it depends heavily on ____.',use:'任何“人们会怎样反应/怎么选”的题。万能兜底，永远有话说',egEn:'It is hard to make a generalization on how people react when they get lost, since it can vary based on their personality.',egCn:'拒绝以偏概全，自然引出分类讨论。',note:'',fav:false,mastery:0,custom:false},
+    {uid:'t08',cat:'B',name:'各有优势',source:'套路 35',bone:"I don't have a strong preference for either ____ or ____. Both have their advantages. ____ offers ____. However, ____ provides ____. Ultimately, my choice depends on ____.",use:'A or B 二选一，且你两边都想说。比硬选一边更安全',egEn:'Both have their advantages. A personal garden offers privacy and comfort. However, a public one provides the chance to meet people.',egCn:'中立平衡结构，适合对比类问题。',note:'',fav:false,mastery:0,custom:false},
+
+    {uid:'t09',cat:'C',name:'并列互补',source:'套路（中立派）',bone:"Both A and B are equally crucial. It's not a matter of one being more important than the other, but rather how they complement each other. A is essential because ____. On the other hand, B is equally vital as it ____. They work in tandem, each fulfilling a unique and irreplaceable role.",use:'“A 和 B 哪个更重要”。专门为二元对立题开发的高分结构',egEn:"It's not a matter of one being more important than the other, but rather how they complement each other.",egCn:'用 work in tandem 替代简单并列。',note:'',fav:false,mastery:0,custom:false},
+    {uid:'t10',cat:'C',name:'以长补短',source:'句型 04',bone:'____ may lack in ____, but it makes up for in ____.',use:'新旧对比（纸质书 vs 电子书、线下 vs 线上）。先认短板再翻盘，逻辑最漂亮',egEn:'A paper map may lack in real-time updates, but it makes up for in reliability.',egCn:'精准让步并反杀。',note:'',fav:false,mastery:0,custom:false},
+    {uid:'t11',cat:'C',name:'轻重两极',source:'句型 27',bone:'For ____, ____ is, at best, ____, and at worst, ____.',use:'论证某事的必要性/危害。一句话给出最好与最坏两种后果',egEn:'Not preparing is, at best, a missed opportunity, and at worst, a recipe for a stressful and confusing experience.',egCn:'at best / at worst 极强表达张力。',note:'',fav:false,mastery:0,custom:false},
+    {uid:'t12',cat:'C',name:'艰难选择',source:'套路 33',bone:"It's a tough choice, honestly. But if I had to pick just one, I'd say ____.",use:'Part 1 让你二选一，但你两个都喜欢。拖延 2 秒换思考时间，且显得真诚',egEn:"I love doing so many things. But if I had to pick just one, I'd say reading a book.",egCn:'口语感极强的自然过渡。',note:'',fav:false,mastery:0,custom:false},
+
+    {uid:'t13',cat:'D',name:'创伤回避',source:'套路（一朝被蛇咬）',bone:'One significant reason why ____ can be a past traumatic experience like ____. This experience has created a mental link between ____ and negative emotions. The thought of ____ brings back those emotions, making it seem daunting.',use:"Why don't some people like…。心理机制型解释，比“因为没时间”高级一档",egEn:'This experience has created a mental link between social interactions and negative emotions such as anxiety.',egCn:'用心理联结解释回避行为。',note:'',fav:false,mastery:0,custom:false},
+    {uid:'t14',cat:'D',name:'心流',source:'套路（克拉申演讲）',bone:"____ is compelling, extremely interesting. So interesting ____ forget that there's anything else going on in the world. When ____, ____ is in a state of flow: the sense of time diminishes, the sense of self diminishes, only the activity counts.",use:'描述热爱/爱好/专注的人。Part 2 描述人物或活动的高级素材',egEn:'When taking care of the plants, he is in a state of flow. Only the activity counts.',egCn:'极富画面感的沉浸式描述。',note:'',fav:false,mastery:0,custom:false},
+    {uid:'t15',cat:'D',name:'长期主义',source:'套路 07',bone:'A ____ is very patient and ____ one step at a time. S/he knows that to ____, s/he has to work for it bit by bit — more of a marathon runner than a sprinter. The reward comes not through speed but through stamina.',use:'描述成功者/学习者/创业者。Part 2 人物题的骨架',egEn:'A good language learner builds mastery one step at a time — more of a marathon runner than a sprinter.',egCn:'马拉松 vs 短跑选手的绝佳隐喻。',note:'',fav:false,mastery:0,custom:false},
+    {uid:'t16',cat:'D',name:'挤占时间',source:'套路 11',bone:'____ takes time away from ____. It goes without saying that the more ____, the less ____. This may lead to ____.',use:'论证某行为的隐性代价。拍照、刷手机、加班都能套',egEn:'The more time tourists spend framing shots, the less time they have to simply be present.',egCn:'机会成本视角，切中要害。',note:'',fav:false,mastery:0,custom:false},
+
+    {uid:'t17',cat:'E',name:'通常 + 例外',source:'句型 19',bone:"I don't typically ____, but occasionally, when ____, I might ____. Generally, though, I ____.",use:'How often / Do you often…。答案立刻脱离 “yes I do” 的平庸区',egEn:"I don't typically go to bed late, but occasionally, when a deadline approaches, I might stay up past midnight.",egCn:'先说常态再给例外，回答更真实。',note:'',fav:false,mastery:0,custom:false},
+    {uid:'t18',cat:'E',name:'不及当年',source:'套路 37',bone:"While I don't ____ as ____ as I did ____, I still make an effort to ____.",use:'过去 vs 现在。承认变化但保留态度，比“现在没时间了”有分寸',egEn:"While I don't send messages as constantly as I did in my teens, I still make an effort to text my close circle.",egCn:'优雅衔接过去时与现在时。',note:'',fav:false,mastery:0,custom:false},
+    {uid:'t19',cat:'E',name:'鲜明对比',source:'句型 14',bone:'____, which starkly contrast with ____.',use:'今昔对比。一个词 starkly 就把画面拉出来了',egEn:'The mornings of my childhood were filled with simplicity, which starkly contrast with the hustle of my mornings now.',egCn:'非限制性定语从句 + 高级副词。',note:'',fav:false,mastery:0,custom:false},
+    {uid:'t20',cat:'E',name:'趋势兴起',source:'句型 25',bone:'____ has become extremely common with the rise of ____.',use:'Is … popular in your country? 科技、消费、生活方式类必背',egEn:'Sending text messages has become extremely common with the rise of smartphones.',egCn:'现象 + 时代驱动力。',note:'',fav:false,mastery:0,custom:false},
+    {uid:'t21',cat:'E',name:'迟早',source:'句型 09',bone:'It is only a matter of time before ____.',use:'预测类。语言消失、行业变化、习惯消亡',egEn:'It is only a matter of time before some of the less-spoken languages disappear.',egCn:'地道预测句式。',note:'',fav:false,mastery:0,custom:false},
+    {uid:'t22',cat:'E',name:'反问强调',source:'句型 24',bone:'What better way to ____ than to ____?',use:'表达偏爱。比 “I like it very much” 强一个档',egEn:'What better way to start a childhood morning than to enjoy some cartoons?',egCn:'修辞反问拉升语调表现力。',note:'',fav:false,mastery:0,custom:false},
+
+    {uid:'t23',cat:'F',name:'定性',source:'句型 13',bone:'It is the kind of ____ that ____.',use:'解释某物为何让你舒服/上瘾',egEn:'It is the kind of relaxed activity that allows me to shut out the outside world.',egCn:'精准定义体验质感。',note:'',fav:false,mastery:0,custom:false},
+    {uid:'t24',cat:'F',name:'目的',source:'句型 11',bone:'____ so as not to ____.',use:'解释某个行为的分寸感。比 “because” 更书面',egEn:'I often delay my response so as not to break my focus.',egCn:'简练的目的状语结构。',note:'',fav:false,mastery:0,custom:false},
+    {uid:'t25',cat:'F',name:'区别所在',source:'句型 30',bone:'____ is an area where A really distinguishes themselves from B.',use:'论证某能力的价值（求职、留学、跨文化）',egEn:'Cultural awareness is an area where a bilingual candidate really distinguishes themselves from their peers.',egCn:'突出竞争优势的精准句型。',note:'',fav:false,mastery:0,custom:false},
+    {uid:'t26',cat:'F',name:'随情境而异',source:'句型 23',bone:'____ can vary greatly depending on ____. If ____, ____. But if ____, ____.',use:'Is … the same…? / 比较类。工作日 vs 周末、线上 vs 线下',egEn:"My morning routine can vary greatly depending on whether it's a weekday or a weekend.",egCn:'条件分叉，自然拉长回答长度。',note:'',fav:false,mastery:0,custom:false}
+  ];
+
+  const DEFAULT_ANSWERS = [
+    {uid:'a01',part:'Part 3',topic:'喜欢拍照的人',qEn:'How do you feel when strangers accidentally walk into your photo?',qCn:'别人走进镜头，你怎么看？',recipes:['t01'],body:"We might like to imagine that people would get annoyed immediately when someone photobombs their shot, but that's far from the case. Most of the time, in a busy public space, it's totally understandable. In fact, a passerby smiling awkwardly can sometimes make the photo feel even more authentic and memorable.",note:'结构：套路 01 反差开场 + 正面举例，立刻脱离平庸回答。',fav:false},
+    {uid:'a02',part:'Part 3',topic:'喜欢拍照的人',qEn:'Why do tourists love taking photos when they travel?',qCn:'游客为什么爱拍照？',recipes:['t03'],body:"When tourists snap photos at a landmark, they're not just capturing a pretty view, but preserving a fleeting emotion they never want to forget. That's how they turn a brief trip into a lasting personal story they can revisit years later.",note:'结构：套路 43 意义升华，从“拍风景”拔高到“留存情绪与个人故事”。',fav:true},
+    {uid:'a03',part:'Part 3',topic:'喜欢拍照的人',qEn:'Is it acceptable to take photos everywhere?',qCn:'到处拍照都可以吗？',recipes:['t02'],body:"Admittedly, taking photos in public is usually harmless and helps us document daily life. However, it is still important to know that too much of anything is bad, even broccoli. So if people photograph everywhere without reading the situation—like in hospitals or private ceremonies—the risks to others' privacy probably outweigh any benefits.",note:'结构：套路 14 过犹不及（让步 + 转折 + 结论），顺带融入医院隐私场景。',fav:true},
+    {uid:'a04',part:'Part 3',topic:'喜欢拍照的人',qEn:'What kinds of photos do people usually take?',qCn:'人们常拍什么照片？',recipes:['t06'],body:"People take a variety of photos in daily life ranging from casual everyday moments like meals and pets, to major milestones like graduations and family reunions.",note:'结构：套路 42 两大类细分，干净利落。',fav:false},
+    {uid:'a05',part:'Part 3',topic:'喜欢拍照的人',qEn:'Why are some people obsessed with taking pictures?',qCn:'为什么有人热衷拍照？',recipes:['t04'],body:"Perhaps the real appeal of photography lies not in owning a perfect image, but in the sense of control it gives us over passing time. It lets people feel that a good moment won't simply slip away.",note:'结构：句型 29 本质归因，7 分深水区表达。',fav:false},
+    {uid:'a06',part:'Part 3',topic:'喜欢拍照的人',qEn:'What are the downsides of taking photos constantly?',qCn:'不停拍照有什么坏处？',recipes:['t16'],body:"Constantly looking through a lens takes time away from actually experiencing the moment. It goes without saying that the more time tourists spend framing shots, the less time they have to simply be present. This may lead to a strange paradox where they have hundreds of pictures but very few genuine memories.",note:'结构：套路 11 挤占时间，引出“照片多、记忆少”的悖论。',fav:false},
+
+    {uid:'a07',part:'护理健康',topic:'护理 / 老人',qEn:'Why do some elderly people refuse help from others?',qCn:'为什么有些老人拒绝别人帮忙？',recipes:['t13'],body:"One significant reason why some seniors resist assistance can be a past traumatic experience, such as a bad fall or a long hospital stay. This experience has created a mental link between being cared for and losing their independence. So the very thought of accepting help brings back that fear of helplessness, making it seem daunting.",note:'专业迁移：用“创伤回避”解释跌倒/住院后的自主性丧失焦虑，细节极其真实。',fav:true},
+    {uid:'a08',part:'护理健康',topic:'护理 / 职业素养',qEn:'Is it important for nurses to be patient?',qCn:'耐心对护士来说重要吗？',recipes:['t03'],body:"Absolutely. When a nurse slows down to listen to an anxious patient, they're not just waiting for an answer, but giving that person the space to preserve their dignity. That's how genuine trust is built in a clinical setting.",note:'专业迁移：套路 43 意义升华——耐心不是等待，而是给病人保留尊严的空间。',fav:true},
+    {uid:'a09',part:'护理健康',topic:'护理 / 养老',qEn:'Should families or institutions take care of the elderly?',qCn:'养老应该靠家庭还是机构？',recipes:['t09'],body:"Both families and professional institutions are equally crucial. It's not a matter of one being more important than the other, but rather how they complement each other. Families are essential because they provide emotional continuity and a sense of belonging. On the other hand, institutions are equally vital as they offer round-the-clock medical safety and specialized care. They work in tandem, each fulfilling a unique and irreplaceable role.",note:'专业迁移：套路（并列互补）——家庭给情感连续性，机构给专业安全。',fav:false},
+    {uid:'a10',part:'护理健康',topic:'健康意识',qEn:'Do people today take better care of their health than in the past?',qCn:'现代人比过去更注重健康吗？',recipes:['t02'],body:"Admittedly, public health awareness has improved dramatically, and more people exercise and monitor their diets. Still, it is important to know that too much of anything is bad, even broccoli. If people become obsessed with every minor symptom or undergo unnecessary check-ups out of anxiety, the psychological stress probably outweighs any physical benefits.",note:'专业迁移：套路 14 过犹不及——从健康意识切入过度医疗焦虑。',fav:false}
+  ];
+
+  /* ---------- State ---------- */
+  function createDefaultState(){
+    return {
+      version: 1,
+      templates: structuredClone(DEFAULT_TEMPLATES),
+      answers: structuredClone(DEFAULT_ANSWERS),
+      days: [] // array of completed day numbers 1..30
+    };
+  }
+
+  function loadState(){
+    try{
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if(!raw) return createDefaultState();
+      const parsed = JSON.parse(raw);
+      if(!Array.isArray(parsed.templates) || !Array.isArray(parsed.answers)){
+        return createDefaultState();
+      }
+      return {
+        version: 1,
+        templates: parsed.templates,
+        answers: parsed.answers,
+        days: Array.isArray(parsed.days) ? parsed.days : []
+      };
+    }catch(e){
+      return createDefaultState();
+    }
+  }
+
+  let state = loadState();
+  function saveState(){
+    try{
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }catch(e){
+      showToast('本地存储空间不足，请先导出 JSON 备份');
+    }
+    updateGlobalStats();
+  }
+
+  /* ---------- UI Filter State ---------- */
+  const ui = {
+    view: 'templates',
+    tplSearch: '',
+    tplCat: 'ALL',
+    tplState: '', // '', 'fav', 'unmastered', 'mastered', 'hasnote'
+    ansSearch: '',
+    ansPart: 'ALL',
+    drillMode: 'tpl',
+    drillItem: null,
+    timerDefault: 45,
+    timerLeft: 45,
+    timerId: null
+  };
+
+  /* ---------- Helpers ---------- */
+  const $ = sel => document.querySelector(sel);
+  const $$ = sel => Array.from(document.querySelectorAll(sel));
+
+  function esc(str){
+    return String(str || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  }
+
+  function formatBone(bone){
+    return esc(bone).replace(/_{2,}/g, '<span class="blank-slot">____</span>');
+  }
+
+  let toastTimer = null;
+  function showToast(msg){
+    const el = $('#toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+  }
+
+  async function copyText(text, label='已复制到剪贴板'){
+    try{
+      await navigator.clipboard.writeText(text);
+      showToast(label);
+    }catch{
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+      showToast(label);
+    }
+  }
+
+  function uid(prefix){
+    return prefix + '_' + Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+  }
+
+  /* ---------- Theme ---------- */
+  function initTheme(){
+    const saved = localStorage.getItem(THEME_KEY);
+    if(saved === 'dark'){
+      document.documentElement.setAttribute('data-theme', 'dark');
+    }
+    updateThemeIcon();
+  }
+  function updateThemeIcon(){
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    $('#btnTheme').textContent = isDark ? '☀️' : '🌓';
+    $('#btnTheme').title = isDark ? '切换为纸墨日间模式' : '切换为深夜台灯模式';
+  }
+  $('#btnTheme').addEventListener('click', () => {
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    if(isDark){
+      document.documentElement.removeAttribute('data-theme');
+      localStorage.setItem(THEME_KEY, 'light');
+    }else{
+      document.documentElement.setAttribute('data-theme', 'dark');
+      localStorage.setItem(THEME_KEY, 'dark');
+    }
+    updateThemeIcon();
+  });
+
+  /* ---------- Stats ---------- */
+  function updateGlobalStats(){
+    const total = state.templates.length;
+    const mastered = state.templates.filter(t => t.mastery === 2).length;
+    const ansCount = state.answers.length;
+    const dayCount = state.days.length;
+
+    $('#statTotal').textContent = total;
+    $('#statMastered').textContent = mastered;
+    $('#statAnswers').textContent = ansCount;
+    $('#statDays').textContent = `${dayCount}/30`;
+
+    $('#badgeTemplates').textContent = total;
+    $('#badgeAnswers').textContent = ansCount;
+    $('#badgeDays').textContent = `${dayCount}/30`;
+  }
+
+  /* ---------- Navigation ---------- */
+  function switchView(viewName){
+    ui.view = viewName;
+    $$('.nav-tab').forEach(btn => btn.classList.toggle('active', btn.dataset.view === viewName));
+    $$('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + viewName));
+    if(viewName === 'templates') renderTemplates();
+    if(viewName === 'answers') renderAnswers();
+    if(viewName === 'plan') renderDays();
+  }
+  $('#navTabs').addEventListener('click', e => {
+    const btn = e.target.closest('.nav-tab');
+    if(btn) switchView(btn.dataset.view);
+  });
+
+  /* ---------- Render Templates ---------- */
+  function renderTemplates(){
+    const q = ui.tplSearch.trim().toLowerCase();
+    const filtered = state.templates.filter(t => {
+      if(ui.tplCat !== 'ALL' && t.cat !== ui.tplCat) return false;
+      if(ui.tplState === 'fav' && !t.fav) return false;
+      if(ui.tplState === 'unmastered' && t.mastery === 2) return false;
+      if(ui.tplState === 'mastered' && t.mastery !== 2) return false;
+      if(ui.tplState === 'hasnote' && !(t.note && t.note.trim())) return false;
+      if(q){
+        const hay = `${t.name} ${t.source} ${t.bone} ${t.use} ${t.egEn} ${t.egCn} ${t.note}`.toLowerCase();
+        if(!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    const container = $('#templatesContainer');
+    if(filtered.length === 0){
+      container.innerHTML = `<div class="empty"><p>没有找到匹配的套路骨架</p><button class="icon-btn" id="btnClearTplFilter">清除筛选条件</button></div>`;
+      $('#btnClearTplFilter')?.addEventListener('click', () => {
+        ui.tplSearch = ''; $('#tplSearch').value = '';
+        ui.tplCat = 'ALL'; ui.tplState = '';
+        syncTplFilterUI(); renderTemplates();
+      });
+      return;
+    }
+
+    // Group by category order
+    const order = ['A','B','C','D','E','F','CUSTOM'];
+    let html = '';
+    for(const cat of order){
+      const items = filtered.filter(t => t.cat === cat);
+      if(!items.length) continue;
+      html += `
+        <div class="cat-group">
+          <div class="cat-header">
+            <div class="cat-title"><span class="cat-code">${cat === 'CUSTOM' ? 'NEW' : cat}</span>${esc(CATEGORIES[cat] || cat)}</div>
+            <span class="cat-count">${items.length} 个骨架</span>
+          </div>
+          <div class="grid">
+            ${items.map(renderTemplateCard).join('')}
+          </div>
+        </div>`;
+    }
+    container.innerHTML = html;
+  }
+
+  function renderTemplateCard(t){
+    const linkedAnswers = state.answers.filter(a => (a.recipes || []).includes(t.uid));
+    const hasNote = t.note && t.note.trim();
+    return `
+      <article class="card ${t.mastery === 2 ? 'mastered' : ''}" data-uid="${esc(t.uid)}">
+        <div class="card-head">
+          <div class="card-title-wrap">
+            <span class="card-name">${esc(t.name)}</span>
+            <span class="card-id">${esc(t.source || '自建')}</span>
+            ${t.custom ? '<span class="custom-badge">自建</span>' : ''}
+          </div>
+          <div class="card-actions">
+            <button class="mini-btn fav ${t.fav ? 'active' : ''}" data-act="fav" title="收藏">${t.fav ? '★' : '☆'}</button>
+            <button class="mini-btn" data-act="copy" title="复制英文骨架">📋</button>
+            <button class="mini-btn" data-act="edit" title="编辑套路">✏️</button>
+          </div>
+        </div>
+        <div class="bone">${formatBone(t.bone)}</div>
+        ${t.use ? `<div class="use">适用：<b>${esc(t.use)}</b></div>` : ''}
+        ${(t.egEn || t.egCn) ? `
+          <div class="eg">
+            ${t.egEn ? `<span class="en">${esc(t.egEn)}</span>` : ''}
+            ${t.egCn ? esc(t.egCn) : ''}
+          </div>` : ''}
+        ${hasNote ? `
+          <div class="note-box">
+            <div class="note-box-head"><span>我的造句 / 笔记</span><button class="foot-link" data-act="toggle-note" style="padding:0">编辑</button></div>
+            <div>${esc(t.note)}</div>
+          </div>` : ''}
+        <div class="note-editor" id="ne_${esc(t.uid)}">
+          <textarea placeholder="用这个骨架写一句你自己的英文造句或记忆笔记...">${esc(t.note || '')}</textarea>
+          <div class="note-editor-actions">
+            <button class="icon-btn" style="height:28px;font-size:12px" data-act="cancel-note">取消</button>
+            <button class="icon-btn primary" style="height:28px;font-size:12px" data-act="save-note">保存笔记</button>
+          </div>
+        </div>
+        <div class="card-foot">
+          <div class="mastery-group" title="标记掌握程度">
+            <button class="mastery-btn ${t.mastery===0?'active':''}" data-act="mastery" data-level="0">未练</button>
+            <button class="mastery-btn ${t.mastery===1?'active':''}" data-act="mastery" data-level="1">练习中</button>
+            <button class="mastery-btn ${t.mastery===2?'active':''}" data-act="mastery" data-level="2">已掌握</button>
+          </div>
+          <div style="display:flex;align-items:center;gap:4px">
+            ${linkedAnswers.length ? `<button class="foot-link" data-act="jump-answers" title="查看使用了此套路的范文">🔗 ${linkedAnswers.length} 篇范文</button>` : ''}
+            <button class="foot-link" data-act="toggle-note">${hasNote ? '改笔记' : '+ 写造句'}</button>
+          </div>
+        </div>
+      </article>`;
+  }
+
+  $('#templatesContainer').addEventListener('click', e => {
+    const btn = e.target.closest('[data-act]');
+    if(!btn) return;
+    const card = btn.closest('.card');
+    if(!card) return;
+    const id = card.dataset.uid;
+    const item = state.templates.find(t => t.uid === id);
+    if(!item) return;
+
+    const act = btn.dataset.act;
+    if(act === 'fav'){
+      item.fav = !item.fav;
+      saveState(); renderTemplates();
+      showToast(item.fav ? '已加入收藏' : '已取消收藏');
+    }else if(act === 'copy'){
+      copyText(item.bone, '已复制英文骨架');
+    }else if(act === 'edit'){
+      openTemplateModal(item);
+    }else if(act === 'mastery'){
+      item.mastery = Number(btn.dataset.level);
+      saveState(); renderTemplates();
+    }else if(act === 'toggle-note'){
+      const ed = card.querySelector('.note-editor');
+      ed.classList.toggle('open');
+      if(ed.classList.contains('open')) ed.querySelector('textarea').focus();
+    }else if(act === 'cancel-note'){
+      card.querySelector('.note-editor').classList.remove('open');
+    }else if(act === 'save-note'){
+      const val = card.querySelector('.note-editor textarea').value.trim();
+      item.note = val;
+      saveState(); renderTemplates();
+      showToast('已保存个人造句笔记');
+    }else if(act === 'jump-answers'){
+      ui.ansSearch = item.name;
+      $('#ansSearch').value = item.name;
+      ui.ansPart = 'ALL';
+      syncAnsFilterUI();
+      switchView('answers');
+    }
+  });
+
+  function syncTplFilterUI(){
+    $$('#tplCatFilters .pill').forEach(p => p.classList.toggle('active', p.dataset.cat === ui.tplCat));
+    $$('#tplStateFilters .pill').forEach(p => p.classList.toggle('active', p.dataset.state === ui.tplState));
+  }
+  $('#tplSearch').addEventListener('input', e => { ui.tplSearch = e.target.value; renderTemplates(); });
+  $('#tplCatFilters').addEventListener('click', e => {
+    const p = e.target.closest('.pill');
+    if(!p) return;
+    ui.tplCat = p.dataset.cat;
+    syncTplFilterUI(); renderTemplates();
+  });
+  $('#tplStateFilters').addEventListener('click', e => {
+    const p = e.target.closest('.pill');
+    if(!p) return;
+    ui.tplState = ui.tplState === p.dataset.state ? '' : p.dataset.state;
+    syncTplFilterUI(); renderTemplates();
+  });
+
+  /* ---------- Render Sample Answers ---------- */
+  function renderAnswers(){
+    const q = ui.ansSearch.trim().toLowerCase();
+    const filtered = state.answers.filter(a => {
+      if(ui.ansPart === 'FAV' && !a.fav) return false;
+      if(ui.ansPart !== 'ALL' && ui.ansPart !== 'FAV' && a.part !== ui.ansPart) return false;
+      if(q){
+        const recipeNames = (a.recipes || []).map(rid => {
+          const t = state.templates.find(x => x.uid === rid);
+          return t ? `${t.name} ${t.source}` : '';
+        }).join(' ');
+        const hay = `${a.qEn} ${a.qCn} ${a.topic} ${a.part} ${a.body} ${a.note} ${recipeNames}`.toLowerCase();
+        if(!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    const container = $('#answersContainer');
+    if(!filtered.length){
+      container.innerHTML = `<div class="empty"><p>没有找到匹配的真题范文</p><button class="icon-btn" id="btnClearAnsFilter">清除筛选</button></div>`;
+      $('#btnClearAnsFilter')?.addEventListener('click', () => {
+        ui.ansSearch = ''; $('#ansSearch').value = '';
+        ui.ansPart = 'ALL'; syncAnsFilterUI(); renderAnswers();
+      });
+      return;
+    }
+
+    container.innerHTML = filtered.map(a => {
+      const recipeTags = (a.recipes || []).map(rid => {
+        const t = state.templates.find(x => x.uid === rid);
+        if(!t) return '';
+        return `<span class="tag clickable" data-jump-tpl="${esc(t.name)}" title="点击去套路库查看">${esc(t.source || '自建')} · ${esc(t.name)}</span>`;
+      }).join('');
+      return `
+        <article class="answer-card" data-uid="${esc(a.uid)}">
+          <div class="answer-head">
+            <div>
+              <div class="answer-meta">
+                <span class="tag ${a.part==='护理健康'?'warm':''}">${esc(a.part)}</span>
+                ${a.topic ? `<span class="tag neutral">${esc(a.topic)}</span>` : ''}
+              </div>
+              <div class="answer-q-en">${esc(a.qEn)}</div>
+              ${a.qCn ? `<div class="answer-q-cn">${esc(a.qCn)}</div>` : ''}
+            </div>
+            <div class="card-actions">
+              <button class="mini-btn fav ${a.fav ? 'active' : ''}" data-act="fav" title="收藏">${a.fav ? '★' : '☆'}</button>
+              <button class="mini-btn" data-act="copy" title="复制英文范文">📋</button>
+              <button class="mini-btn" data-act="edit" title="编辑">✏️</button>
+            </div>
+          </div>
+          <div class="answer-body">${esc(a.body)}</div>
+          ${a.note ? `<div class="answer-notes">💡 ${esc(a.note)}</div>` : ''}
+          ${recipeTags ? `<div class="answer-recipes"><span class="recipe-label">配方标签</span>${recipeTags}</div>` : ''}
+        </article>`;
+    }).join('');
+  }
+
+  $('#answersContainer').addEventListener('click', e => {
+    const jump = e.target.closest('[data-jump-tpl]');
+    if(jump){
+      ui.tplSearch = jump.dataset.jumpTpl;
+      $('#tplSearch').value = ui.tplSearch;
+      ui.tplCat = 'ALL'; ui.tplState = '';
+      syncTplFilterUI();
+      switchView('templates');
+      return;
+    }
+    const btn = e.target.closest('[data-act]');
+    if(!btn) return;
+    const card = btn.closest('.answer-card');
+    const item = state.answers.find(a => a.uid === card.dataset.uid);
+    if(!item) return;
+
+    const act = btn.dataset.act;
+    if(act === 'fav'){
+      item.fav = !item.fav; saveState(); renderAnswers();
+      showToast(item.fav ? '已收藏范文' : '已取消收藏');
+    }else if(act === 'copy'){
+      copyText(`${item.qEn}\n\n${item.body}`, '已复制题目与英文范文');
+    }else if(act === 'edit'){
+      openAnswerModal(item);
+    }
+  });
+
+  function syncAnsFilterUI(){
+    $$('#ansPartFilters .pill').forEach(p => p.classList.toggle('active', p.dataset.part === ui.ansPart));
+  }
+  $('#ansSearch').addEventListener('input', e => { ui.ansSearch = e.target.value; renderAnswers(); });
+  $('#ansPartFilters').addEventListener('click', e => {
+    const p = e.target.closest('.pill');
+    if(!p) return;
+    ui.ansPart = p.dataset.part;
+    syncAnsFilterUI(); renderAnswers();
+  });
+
+  /* ---------- Render 30-Day Tracker ---------- */
+  function renderDays(){
+    const set = new Set(state.days);
+    const done = set.size;
+    $('#trackerSummary').textContent = `已完成 ${done} / 30 天`;
+    $('#trackerBar').style.width = `${Math.round((done / 30) * 100)}%`;
+
+    let html = '';
+    for(let d = 1; d <= 30; d++){
+      const isDone = set.has(d);
+      const cycle = d <= 27 ? ['精读','复盘','拼装'][(d - 1) % 3] : '模考';
+      html += `<button class="day-cell ${isDone ? 'done' : ''}" data-day="${d}"><span>D${d}</span><small>${isDone ? '✓' : cycle}</small></button>`;
+    }
+    $('#dayGrid').innerHTML = html;
+  }
+  $('#dayGrid').addEventListener('click', e => {
+    const cell = e.target.closest('.day-cell');
+    if(!cell) return;
+    const d = Number(cell.dataset.day);
+    const idx = state.days.indexOf(d);
+    if(idx >= 0) state.days.splice(idx, 1);
+    else state.days.push(d);
+    state.days.sort((a,b) => a - b);
+    saveState(); renderDays();
+  });
+  $('#btnResetDays').addEventListener('click', () => {
+    if(!state.days.length) return;
+    if(confirm('确定清空所有 30 天打卡记录吗？')){
+      state.days = []; saveState(); renderDays();
+      showToast('已清空打卡记录');
+    }
+  });
+
+  /* ---------- Modal Helpers ---------- */
+  function openModal(id){ $('#' + id).classList.add('open'); }
+  function closeModal(id){
+    $('#' + id).classList.remove('open');
+    if(id === 'modalDrill') stopTimer();
+  }
+  $$('[data-close]').forEach(btn => btn.addEventListener('click', () => closeModal(btn.dataset.close)));
+  $$('.modal-backdrop').forEach(bg => bg.addEventListener('click', e => {
+    if(e.target === bg) closeModal(bg.id);
+  }));
+
+  /* ---------- Add / Edit Template Modal ---------- */
+  function openTemplateModal(item = null){
+    $('#tplModalTitle').textContent = item ? '编辑套路骨架' : '新增套路骨架';
+    $('#fTplUid').value = item ? item.uid : '';
+    $('#fTplName').value = item ? item.name : '';
+    $('#fTplSource').value = item ? item.source : '自建';
+    $('#fTplCat').value = item ? item.cat : 'CUSTOM';
+    $('#fTplBone').value = item ? item.bone : '';
+    $('#fTplUse').value = item ? item.use : '';
+    $('#fTplEgEn').value = item ? item.egEn : '';
+    $('#fTplEgCn').value = item ? item.egCn : '';
+    $('#fTplNote').value = item ? item.note : '';
+    $('#btnDeleteTemplate').style.display = item ? 'inline-block' : 'none';
+    openModal('modalTemplate');
+    setTimeout(() => $('#fTplName').focus(), 40);
+  }
+  $('#btnAddTemplate').addEventListener('click', () => openTemplateModal(null));
+
+  $('#formTemplate').addEventListener('submit', e => {
+    e.preventDefault();
+    const id = $('#fTplUid').value;
+    const payload = {
+      name: $('#fTplName').value.trim(),
+      source: $('#fTplSource').value.trim() || '自建',
+      cat: $('#fTplCat').value,
+      bone: $('#fTplBone').value.trim(),
+      use: $('#fTplUse').value.trim(),
+      egEn: $('#fTplEgEn').value.trim(),
+      egCn: $('#fTplEgCn').value.trim(),
+      note: $('#fTplNote').value.trim()
+    };
+    if(!payload.name || !payload.bone) return;
+
+    if(id){
+      const existing = state.templates.find(t => t.uid === id);
+      if(existing) Object.assign(existing, payload);
+      showToast('已更新套路');
+    }else{
+      state.templates.unshift({
+        uid: uid('t'),
+        ...payload,
+        fav: false,
+        mastery: 0,
+        custom: true
+      });
+      showToast('已新增套路到资料库');
+    }
+    saveState(); renderTemplates();
+    closeModal('modalTemplate');
+  });
+
+  $('#btnDeleteTemplate').addEventListener('click', () => {
+    const id = $('#fTplUid').value;
+    if(!id) return;
+    if(confirm('确定要删除这个套路骨架吗？')){
+      state.templates = state.templates.filter(t => t.uid !== id);
+      state.answers.forEach(a => {
+        if(Array.isArray(a.recipes)) a.recipes = a.recipes.filter(r => r !== id);
+      });
+      saveState(); renderTemplates();
+      closeModal('modalTemplate');
+      showToast('已删除套路');
+    }
+  });
+
+  /* ---------- Add / Edit Answer Modal ---------- */
+  let selectedRecipes = new Set();
+  function renderRecipePicker(){
+    $('#recipePicker').innerHTML = state.templates.map(t => `
+      <span class="recipe-chip ${selectedRecipes.has(t.uid)?'selected':''}" data-rid="${esc(t.uid)}">
+        ${esc(t.source || '自建')} · ${esc(t.name)}
+      </span>`).join('');
+  }
+  $('#recipePicker').addEventListener('click', e => {
+    const chip = e.target.closest('.recipe-chip');
+    if(!chip) return;
+    const rid = chip.dataset.rid;
+    if(selectedRecipes.has(rid)) selectedRecipes.delete(rid);
+    else selectedRecipes.add(rid);
+    chip.classList.toggle('selected');
+  });
+
+  function openAnswerModal(item = null){
+    $('#ansModalTitle').textContent = item ? '编辑真题与范文' : '新增真题与范文';
+    $('#fAnsUid').value = item ? item.uid : '';
+    $('#fAnsPart').value = item ? item.part : 'Part 3';
+    $('#fAnsTopic').value = item ? item.topic : '';
+    $('#fAnsQEn').value = item ? item.qEn : '';
+    $('#fAnsQCn').value = item ? item.qCn : '';
+    $('#fAnsBody').value = item ? item.body : '';
+    $('#fAnsNote').value = item ? item.note : '';
+    selectedRecipes = new Set(item && item.recipes ? item.recipes : []);
+    renderRecipePicker();
+    $('#btnDeleteAnswer').style.display = item ? 'inline-block' : 'none';
+    openModal('modalAnswer');
+    setTimeout(() => $('#fAnsQEn').focus(), 40);
+  }
+  $('#btnAddAnswer').addEventListener('click', () => openAnswerModal(null));
+
+  $('#formAnswer').addEventListener('submit', e => {
+    e.preventDefault();
+    const id = $('#fAnsUid').value;
+    const payload = {
+      part: $('#fAnsPart').value,
+      topic: $('#fAnsTopic').value.trim(),
+      qEn: $('#fAnsQEn').value.trim(),
+      qCn: $('#fAnsQCn').value.trim(),
+      body: $('#fAnsBody').value.trim(),
+      note: $('#fAnsNote').value.trim(),
+      recipes: Array.from(selectedRecipes)
+    };
+    if(!payload.qEn || !payload.body) return;
+
+    if(id){
+      const existing = state.answers.find(a => a.uid === id);
+      if(existing) Object.assign(existing, payload);
+      showToast('已更新范文');
+    }else{
+      state.answers.unshift({ uid: uid('a'), ...payload, fav: false });
+      showToast('已新增真题范文');
+    }
+    saveState(); renderAnswers();
+    closeModal('modalAnswer');
+  });
+
+  $('#btnDeleteAnswer').addEventListener('click', () => {
+    const id = $('#fAnsUid').value;
+    if(!id) return;
+    if(confirm('确定删除这条真题范文吗？')){
+      state.answers = state.answers.filter(a => a.uid !== id);
+      saveState(); renderAnswers();
+      closeModal('modalAnswer');
+      showToast('已删除范文');
+    }
+  });
+
+  /* ---------- Random Drill & Timer ---------- */
+  function formatTime(sec){
+    const m = String(Math.floor(sec / 60)).padStart(2, '0');
+    const s = String(sec % 60).padStart(2, '0');
+    return `${m}:${s}`;
+  }
+  function stopTimer(){
+    if(ui.timerId){ clearInterval(ui.timerId); ui.timerId = null; }
+    $('#btnTimerToggle').textContent = '▶ 开始计时';
+  }
+  function resetTimer(sec = ui.timerDefault){
+    stopTimer();
+    ui.timerDefault = sec;
+    ui.timerLeft = sec;
+    $('#drillTimer').textContent = formatTime(ui.timerLeft);
+  }
+  function drawDrill(){
+    resetTimer();
+    $('#drillScratch').value = '';
+    if(ui.drillMode === 'tpl'){
+      if(!state.templates.length) return;
+      const item = state.templates[Math.floor(Math.random() * state.templates.length)];
+      ui.drillItem = item;
+      $('#btnSaveDrillNote').style.display = 'inline-flex';
+      $('#drillContent').innerHTML = `
+        <div style="display:flex;justify-content:space-between;margin-bottom:8px">
+          <strong>${esc(item.name)}</strong>
+          <span class="tag">${esc(item.source)}</span>
+        </div>
+        <div class="bone" style="margin-bottom:8px">${formatBone(item.bone)}</div>
+        <div class="use">任务：围绕一个当季话题，用上面的骨架<strong>出声说 45 秒</strong>。适用：<b>${esc(item.use)}</b></div>`;
+    }else{
+      if(!state.answers.length) return;
+      const item = state.answers[Math.floor(Math.random() * state.answers.length)];
+      ui.drillItem = item;
+      $('#btnSaveDrillNote').style.display = 'none';
+      $('#drillContent').innerHTML = `
+        <div style="margin-bottom:8px"><span class="tag">${esc(item.part)}</span> ${item.topic ? `<span class="tag neutral">${esc(item.topic)}</span>` : ''}</div>
+        <div class="answer-q-en" style="margin-bottom:6px">${esc(item.qEn)}</div>
+        <div class="answer-q-cn" style="margin-bottom:10px">${esc(item.qCn || '')}</div>
+        <details style="font-size:13px;color:var(--ink-2)">
+          <summary style="cursor:pointer;color:var(--accent);font-weight:600">点击偷看参考范文</summary>
+          <p style="margin-top:8px;font-family:var(--serif);color:var(--ink)">${esc(item.body)}</p>
+        </details>`;
+    }
+  }
+  $('#btnDrill').addEventListener('click', () => { drawDrill(); openModal('modalDrill'); });
+  $('#btnNextDrill').addEventListener('click', drawDrill);
+  $('#drillModeTpl').addEventListener('click', () => {
+    ui.drillMode = 'tpl';
+    $('#drillModeTpl').classList.add('active');
+    $('#drillModeAns').classList.remove('active');
+    drawDrill();
+  });
+  $('#drillModeAns').addEventListener('click', () => {
+    ui.drillMode = 'ans';
+    $('#drillModeAns').classList.add('active');
+    $('#drillModeTpl').classList.remove('active');
+    drawDrill();
+  });
+  $('#btnTimerToggle').addEventListener('click', () => {
+    if(ui.timerId){
+      stopTimer();
+    }else{
+      if(ui.timerLeft <= 0) ui.timerLeft = ui.timerDefault;
+      $('#btnTimerToggle').textContent = '⏸ 暂停';
+      ui.timerId = setInterval(() => {
+        ui.timerLeft--;
+        $('#drillTimer').textContent = formatTime(Math.max(0, ui.timerLeft));
+        if(ui.timerLeft <= 0){
+          stopTimer();
+          showToast('⏰ 计时结束！回想一下刚才哪里卡顿了');
+        }
+      }, 1000);
+    }
+  });
+  $('#btnTimerReset').addEventListener('click', () => resetTimer(ui.timerDefault));
+  $$('[data-sec]').forEach(b => b.addEventListener('click', () => resetTimer(Number(b.dataset.sec))));
+  $('#btnSaveDrillNote').addEventListener('click', () => {
+    const text = $('#drillScratch').value.trim();
+    if(!text){ showToast('请先写点草稿或造句'); return; }
+    if(ui.drillMode === 'tpl' && ui.drillItem){
+      ui.drillItem.note = ui.drillItem.note ? `${ui.drillItem.note}\n${text}` : text;
+      if(ui.drillItem.mastery === 0) ui.drillItem.mastery = 1;
+      saveState(); renderTemplates();
+      showToast('已存入该套路的个人笔记');
+      $('#drillScratch').value = '';
+    }
+  });
+
+  /* ---------- Data Backup / Restore ---------- */
+  function openDataModal(){
+    const customCnt = state.templates.filter(t => t.custom).length;
+    const noteCnt = state.templates.filter(t => t.note && t.note.trim()).length;
+    $('#dataSummary').innerHTML =
+      `套路骨架总数：${state.templates.length}（含自建 ${customCnt} 条，个人笔记 ${noteCnt} 条）<br>` +
+      `真题与范文数：${state.answers.length} 条<br>` +
+      `30 天打卡进度：${state.days.length} / 30 天`;
+    openModal('modalData');
+  }
+  $('#btnData').addEventListener('click', openDataModal);
+
+  $('#btnExportJson').addEventListener('click', () => {
+    const dataStr = JSON.stringify({
+      exportedAt: new Date().toISOString(),
+      ...state
+    }, null, 2);
+    const blob = new Blob([dataStr], {type: 'application/json'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    const date = new Date().toISOString().slice(0, 10);
+    a.href = url;
+    a.download = `ielts-vault-backup-${date}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('已导出 JSON 备份文件');
+  });
+
+  $('#btnImportTrigger').addEventListener('click', () => $('#fileImportJson').click());
+  $('#fileImportJson').addEventListener('change', e => {
+    const file = e.target.files[0];
+    if(!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try{
+        const parsed = JSON.parse(reader.result);
+        if(!Array.isArray(parsed.templates) || !Array.isArray(parsed.answers)){
+          throw new Error('格式不匹配');
+        }
+        if(confirm(`识别到 ${parsed.templates.length} 条套路与 ${parsed.answers.length} 条范文。\n点击“确定”将覆盖当前本地数据并恢复备份。`)){
+          state = {
+            version: 1,
+            templates: parsed.templates,
+            answers: parsed.answers,
+            days: Array.isArray(parsed.days) ? parsed.days : []
+          };
+          saveState();
+          renderTemplates(); renderAnswers(); renderDays();
+          closeModal('modalData');
+          showToast('备份已成功恢复');
+        }
+      }catch(err){
+        alert('导入失败：JSON 文件格式无效（' + err.message + '）');
+      }finally{
+        e.target.value = '';
+      }
+    };
+    reader.readAsText(file);
+  });
+
+  $('#btnFactoryReset').addEventListener('click', () => {
+    if(confirm('确定恢复到初始默认数据吗？你新增的套路、笔记和打卡记录将被清空（建议先导出备份）。')){
+      state = createDefaultState();
+      saveState();
+      renderTemplates(); renderAnswers(); renderDays();
+      closeModal('modalData');
+      showToast('已恢复为默认资料库');
+    }
+  });
+
+  /* ---------- Keyboard Shortcuts ---------- */
+  document.addEventListener('keydown', e => {
+    if(e.key === 'Escape'){
+      $$('.modal-backdrop.open').forEach(m => closeModal(m.id));
+    }
+    if(e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){
+      e.preventDefault();
+      if(ui.view === 'templates') $('#tplSearch').focus();
+      else if(ui.view === 'answers') $('#ansSearch').focus();
+    }
+  });
+
+  /* ---------- Boot ---------- */
+  initTheme();
+  updateGlobalStats();
+  renderTemplates();
+  renderAnswers();
+  renderDays();
+})();
+</script>
+</body>
+</html>
