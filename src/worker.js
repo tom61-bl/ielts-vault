@@ -1,0 +1,247 @@
+/**
+ * IELTS Studio Cloudflare Worker
+ * - Serves static frontend assets (env.ASSETS)
+ * - /api/health: reports connected cloud capabilities
+ * - /api/sync/pull & /api/sync/push: Supabase Postgres RPC cloud sync (Passcode-scoped)
+ * - /api/tts: Azure Speech Neural TTS (en-GB-SoniaNeural / en-GB-RyanNeural)
+ * - /api/pronunciation: Azure Speech Pronunciation Assessment (Accuracy, Fluency, Prosody, Phonemes)
+ * - /api/ai/chat: DeepSeek JSON proxy (supports Worker secret or BYOK header)
+ */
+
+const CORS_HEADERS = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+  'Access-Control-Allow-Headers': 'Content-Type, X-Studio-Passcode, X-DeepSeek-Key, X-Azure-Key, X-Azure-Region, X-Reference-Text'
+};
+
+function jsonRes(data, status = 200) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: { 'Content-Type': 'application/json; charset=utf-8', ...CORS_HEADERS }
+  });
+}
+
+async function sha256Hex(str) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+function escapeXml(s) {
+  return String(s || '').replace(/[<>&'"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', "'": '&apos;', '"': '&quot;' }[c]));
+}
+
+function checkPasscode(request, env) {
+  const provided = (request.headers.get('X-Studio-Passcode') || '').trim();
+  const configured = (env.STUDIO_PASSCODE || '').trim();
+  if (configured && provided !== configured) {
+    return { ok: false, error: '访问口令（Passcode）不正确，请在右上角「☁️ 云同步/口令」中填写正确口令。' };
+  }
+  return { ok: true, passcode: provided || configured || 'default-local-studio' };
+}
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+
+    if (request.method === 'OPTIONS') {
+      return new Response(null, { status: 204, headers: CORS_HEADERS });
+    }
+
+    // 1. Health & Capability Discovery
+    if (url.pathname === '/api/health') {
+      return jsonRes({
+        ok: true,
+        platform: 'cloudflare-workers',
+        features: {
+          supabase: !!(env.SUPABASE_URL && env.SUPABASE_KEY),
+          deepseek: !!env.DEEPSEEK_API_KEY,
+          azure: !!(env.AZURE_SPEECH_KEY && env.AZURE_SPEECH_REGION),
+          passcodeRequired: !!env.STUDIO_PASSCODE
+        }
+      });
+    }
+
+    // All other /api/* routes require valid passcode
+    if (url.pathname.startsWith('/api/')) {
+      const auth = checkPasscode(request, env);
+      if (!auth.ok) return jsonRes({ error: auth.error }, 401);
+
+      const passcodeHash = await sha256Hex('ielts-studio-v3:' + auth.passcode);
+
+      // 2. Supabase Cloud Sync Pull
+      if (url.pathname === '/api/sync/pull' && request.method === 'GET') {
+        if (!env.SUPABASE_URL || !env.SUPABASE_KEY) {
+          return jsonRes({ error: 'Supabase 未配置' }, 503);
+        }
+        const res = await fetch(`${env.SUPABASE_URL}/rest/v1/rpc/ielts_pull_state`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'apikey': env.SUPABASE_KEY,
+            'Authorization': `Bearer ${env.SUPABASE_KEY}`
+          },
+          body: JSON.stringify({ p_hash: passcodeHash })
+        });
+        const data = await res.json();
+        if (!res.ok) return jsonRes({ error: 'Supabase pull failed', detail: data }, res.status);
+        return jsonRes(data);
+      }
+
+      // 3. Supabase Cloud Sync Push
+      if (url.pathname === '/api/sync/push' && request.method === 'POST') {
+        if (!env.SUPABASE_URL || !env.SUPABASE_KEY) {
+          return jsonRes({ error: 'Supabase 未配置' }, 503);
+        }
+        const payload = await request.json();
+        const res = await fetch(`${env.SUPABASE_URL}/rest/v1/rpc/ielts_push_state`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'apikey': env.SUPABASE_KEY,
+            'Authorization': `Bearer ${env.SUPABASE_KEY}`
+          },
+          body: JSON.stringify({ p_hash: passcodeHash, p_state: payload.state || payload })
+        });
+        const data = await res.json();
+        if (!res.ok) return jsonRes({ error: 'Supabase push failed', detail: data }, res.status);
+        return jsonRes(data);
+      }
+
+      // 4. Azure Neural TTS (Real British Examiner Voice: en-GB-SoniaNeural)
+      if (url.pathname === '/api/tts' && request.method === 'POST') {
+        const azKey = (env.AZURE_SPEECH_KEY || request.headers.get('X-Azure-Key') || '').trim();
+        const azRegion = (env.AZURE_SPEECH_REGION || request.headers.get('X-Azure-Region') || '').trim();
+        if (!azKey || !azRegion) {
+          return jsonRes({ fallback: 'browser_tts', reason: 'AZURE_NOT_CONFIGURED' }, 200);
+        }
+        const { text, voice = 'en-GB-SoniaNeural', rate = '0%' } = await request.json();
+        if (!text) return jsonRes({ error: 'Missing text' }, 400);
+
+        const ssml = `<speak version='1.0' xml:lang='en-GB'><voice name='${escapeXml(voice)}'><prosody rate='${escapeXml(rate)}'>${escapeXml(text)}</prosody></voice></speak>`;
+        const ttsRes = await fetch(`https://${azRegion}.tts.speech.microsoft.com/cognitiveservices/v1`, {
+          method: 'POST',
+          headers: {
+            'Ocp-Apim-Subscription-Key': azKey,
+            'Content-Type': 'application/ssml+xml',
+            'X-Microsoft-OutputFormat': 'audio-24khz-48kbitrate-mono-mp3',
+            'User-Agent': 'IELTS-Studio-Worker'
+          },
+          body: ssml
+        });
+        if (!ttsRes.ok) {
+          const err = await ttsRes.text();
+          return jsonRes({ error: `Azure TTS error (${ttsRes.status})`, detail: err.slice(0, 200) }, ttsRes.status);
+        }
+        return new Response(ttsRes.body, {
+          status: 200,
+          headers: { 'Content-Type': 'audio/mpeg', 'Cache-Control': 'public, max-age=3600', ...CORS_HEADERS }
+        });
+      }
+
+      // 5. Azure Speech Pronunciation Assessment (16kHz PCM WAV -> Phoneme Accuracy, Fluency, Prosody)
+      if (url.pathname === '/api/pronunciation' && request.method === 'POST') {
+        const azKey = (env.AZURE_SPEECH_KEY || request.headers.get('X-Azure-Key') || '').trim();
+        const azRegion = (env.AZURE_SPEECH_REGION || request.headers.get('X-Azure-Region') || '').trim();
+        if (!azKey || !azRegion) {
+          return jsonRes({ error: 'AZURE_NOT_CONFIGURED', message: '请配置 Azure Speech Key 与 Region 后启用音素级发音与流利度评分。' }, 400);
+        }
+
+        const wavBytes = await request.arrayBuffer();
+        if (!wavBytes || wavBytes.byteLength < 1000) {
+          return jsonRes({ error: '录音过短，请至少说 2 秒英文' }, 400);
+        }
+
+        const refText = decodeURIComponent(request.headers.get('X-Reference-Text') || '');
+        const paConfig = {
+          ReferenceText: refText,
+          GradingSystem: 'HundredMark',
+          Granularity: 'Phoneme',
+          Dimension: 'Comprehensive',
+          EnableMiscue: !!refText,
+          EnableProsodyAssessment: 'True'
+        };
+        const paBase64 = btoa(unescape(encodeURIComponent(JSON.stringify(paConfig))));
+
+        const sttUrl = `https://${azRegion}.stt.speech.microsoft.com/speech/recognition/conversation/cognitiveservices/v1?language=en-GB&format=detailed`;
+        const sttRes = await fetch(sttUrl, {
+          method: 'POST',
+          headers: {
+            'Ocp-Apim-Subscription-Key': azKey,
+            'Content-Type': 'audio/wav; codecs=audio/pcm; samplerate=16000',
+            'Accept': 'application/json',
+            'Pronunciation-Assessment': paBase64
+          },
+          body: wavBytes
+        });
+
+        const rawJson = await sttRes.json().catch(() => null);
+        if (!sttRes.ok || !rawJson) {
+          return jsonRes({ error: `Azure Pronunciation API error (${sttRes.status})`, detail: rawJson }, sttRes.status || 500);
+        }
+
+        const best = rawJson.NBest && rawJson.NBest[0];
+        if (!best) {
+          return jsonRes({
+            transcript: rawJson.DisplayText || '',
+            accuracy: 0, fluency: 0, prosody: 0, completeness: 0, pronScore: 0, words: [],
+            note: '未识别到清晰英文语音，请靠近麦克风重试。'
+          });
+        }
+
+        const words = (best.Words || []).map(w => ({
+          word: w.Word,
+          accuracy: Math.round(w.AccuracyScore ?? 0),
+          errorType: w.ErrorType || 'None',
+          phonemes: (w.Phonemes || []).map(ph => ({
+            phoneme: ph.Phoneme,
+            accuracy: Math.round(ph.AccuracyScore ?? 0)
+          }))
+        }));
+
+        return jsonRes({
+          transcript: best.Display || rawJson.DisplayText || '',
+          accuracy: Math.round(best.AccuracyScore ?? 0),
+          fluency: Math.round(best.FluencyScore ?? 0),
+          prosody: Math.round(best.ProsodyScore ?? 0),
+          completeness: Math.round(best.CompletenessScore ?? 0),
+          pronScore: Math.round(best.PronScore ?? 0),
+          words
+        });
+      }
+
+      // 6. DeepSeek Secure Proxy (JSON mode)
+      if (url.pathname === '/api/ai/chat' && request.method === 'POST') {
+        const dsKey = (env.DEEPSEEK_API_KEY || request.headers.get('X-DeepSeek-Key') || '').trim();
+        if (!dsKey) return jsonRes({ error: 'NO_KEY', message: '未配置 DeepSeek API Key' }, 400);
+        const { system, user, temperature = 0.3 } = await request.json();
+        const dsRes = await fetch('https://api.deepseek.com/chat/completions', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${dsKey}`
+          },
+          body: JSON.stringify({
+            model: 'deepseek-chat',
+            messages: [
+              { role: 'system', content: system },
+              { role: 'user', content: user }
+            ],
+            response_format: { type: 'json_object' },
+            temperature
+          })
+        });
+        const dsData = await dsRes.json().catch(() => null);
+        if (!dsRes.ok) return jsonRes({ error: `DeepSeek error (${dsRes.status})`, detail: dsData }, dsRes.status);
+        return jsonRes({ content: dsData?.choices?.[0]?.message?.content || '' });
+      }
+
+      return jsonRes({ error: 'Not found' }, 404);
+    }
+
+    // Serve static frontend files
+    if (env.ASSETS) {
+      return env.ASSETS.fetch(request);
+    }
+    return new Response('IELTS Studio Worker is running. Static assets binding not attached.', { status: 200 });
+  }
+};

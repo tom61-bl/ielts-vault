@@ -28,7 +28,7 @@
     </nav>
 
     <div class="top-actions">
-      <button class="btn sm" id="btnApi" title="配置 DeepSeek API Key（仅存本机浏览器）">🔑 API</button>
+      <button class="btn sm" id="btnCloud" title="Supabase 云同步口令 + Azure 语音 + DeepSeek 密钥">☁️ 云同步/密钥</button>
       <button class="btn sm" id="btnData" title="导出/导入 JSON 备份">💾 数据</button>
       <button class="btn sm" id="btnTheme" title="切换暖米白日间 / 深夜台灯主题">🌓</button>
     </div>
@@ -67,23 +67,40 @@
   <button id="btnSelCopy">📋 复制</button>
 </div>
 
-<!-- Modal: DeepSeek BYOK API -->
+<!-- Modal: Cloud Sync, Passcode & Voice/AI Keys -->
 <div class="modal-backdrop" id="modalApi">
   <div class="modal" role="dialog" aria-modal="true">
     <div class="modal-head">
-      <h3>🔑 DeepSeek API 设置（BYOK 本地直连）</h3>
+      <h3>☁️ 云同步口令 & 语音 / AI 密钥</h3>
       <button class="btn sm" data-close="modalApi">✕</button>
     </div>
     <div class="modal-body">
-      <p style="font-size:13px;color:var(--ink-2)">填入你自己的 <code>deepseek-chat</code> Key，用于<strong>写作四维证据批改</strong>、<strong>口语动态追问与证据报告</strong>以及<strong>个人导师站内诊断</strong>。不填也可 100% 免费使用「一键复制 Prompt 粘贴给外部 AI」。</p>
+      <div id="cloudStatusBox" style="padding:10px 12px;border-radius:8px;background:var(--surface-2);font-size:12px;line-height:1.6"></div>
       <div class="field">
-        <label>DeepSeek API Key（仅保存在当前浏览器 localStorage，绝不随 JSON 备份导出）</label>
+        <label>个人访问口令（Passcode · 用于 Supabase 多端同步与保护云端 API）</label>
+        <input type="password" id="passcodeInput" placeholder="输入你设定的口令（如 my-ielts-2026）">
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="btn sm" id="btnCloudPull">⬇ 从 Supabase 拉取</button>
+        <button class="btn sm" id="btnCloudPush">⬆ 推送到 Supabase</button>
+      </div>
+      <hr style="border:none;border-top:1px dashed var(--line)">
+      <div class="field">
+        <label>Azure Speech Key（可选 · 如已在 Cloudflare Worker Secrets 配好则留空）</label>
+        <input type="password" id="azureKeyInput" placeholder="Azure 语音服务密钥（每月免费 5 小时）">
+      </div>
+      <div class="field">
+        <label>Azure Region（如 eastasia / southeastasia / westus）</label>
+        <input type="text" id="azureRegionInput" placeholder="eastasia">
+      </div>
+      <div class="field">
+        <label>DeepSeek API Key（可选 · 如已在 Worker Secrets 配好则留空）</label>
         <input type="password" id="apiKeyInput" placeholder="sk-...">
       </div>
     </div>
     <div class="modal-foot">
       <button class="btn sm" data-close="modalApi">取消</button>
-      <button class="btn sm accent" id="btnSaveApiKey">保存 Key</button>
+      <button class="btn sm accent" id="btnSaveApiKey">保存并同步</button>
     </div>
   </div>
 </div>
@@ -115,6 +132,8 @@
 <script defer src="js/data-speaking.js"></script>
 <script defer src="js/data-practice.js"></script>
 <script defer src="js/store.js"></script>
+<script defer src="js/audio-recorder.js"></script>
+<script defer src="js/cloud-sync.js"></script>
 <script defer src="js/ai-bridge.js"></script>
 <script defer src="js/view-tutor.js"></script>
 <script defer src="js/view-reading-listening.js"></script>

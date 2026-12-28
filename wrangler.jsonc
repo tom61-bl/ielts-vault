@@ -1,0 +1,13 @@
+{
+  "name": "ielts-studio",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS"
+  },
+  "vars": {
+    "SUPABASE_URL": "https://kaldblgczicxjamumemx.supabase.co",
+    "SUPABASE_KEY": "sb_publishable_WKW5WOvpZ_SK31P7D89ckg_pEb8rTBu"
+  }
+}

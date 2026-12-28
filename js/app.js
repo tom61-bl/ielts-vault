@@ -102,6 +102,20 @@ window.IeltsApp = window.IeltsApp || {};
   App.openApiModal = function(){
     const inp = document.getElementById('apiKeyInput');
     if(inp) inp.value = App.Store.getApiKey();
+    const pc = document.getElementById('passcodeInput');
+    if(pc) pc.value = App.Cloud.getPasscode();
+    const ak = document.getElementById('azureKeyInput');
+    if(ak) ak.value = App.Cloud.getAzureKey();
+    const ar = document.getElementById('azureRegionInput');
+    if(ar) ar.value = App.Cloud.getAzureRegion();
+
+    const h = App.Cloud.getHealth();
+    const stEl = document.getElementById('cloudStatusBox');
+    if(stEl){
+      stEl.innerHTML = h.ok
+        ? `Cloudflare 边缘后端：<strong style="color:var(--accent)">● 在线</strong> ｜ Supabase 数据库：<strong>${h.features.supabase?'● 已连接':'○ 未配置'}</strong> ｜ Azure 语音：<strong>${(h.features.azure||App.Cloud.getAzureKey())?'● 就绪':'○ 待填Key'}</strong> ｜ DeepSeek：<strong>${(h.features.deepseek||App.Store.getApiKey())?'● 就绪':'○ 待填Key'}</strong>`
+        : `当前为纯静态模式（本地 / GitHub Pages）。部署到 Cloudflare Workers 后将自动激活 Supabase 云同步与 Azure 真人语音评分。`;
+    }
     openModal('modalApi');
   };
 
@@ -138,7 +152,7 @@ window.IeltsApp = window.IeltsApp || {};
       const next = App.Store.getTheme() === 'dark' ? 'light' : 'dark';
       App.Store.setTheme(next); applyTheme(next);
     });
-    document.getElementById('btnApi').addEventListener('click', App.openApiModal);
+    document.getElementById('btnCloud').addEventListener('click', App.openApiModal);
     document.getElementById('btnData').addEventListener('click', openDataModal);
 
     // Vocab FAB & Drawer
@@ -172,11 +186,36 @@ window.IeltsApp = window.IeltsApp || {};
       hideSelPop();
     });
 
-    // API Key Modal
-    document.getElementById('btnSaveApiKey').addEventListener('click', () => {
+    // Cloud Sync & Keys Modal
+    document.getElementById('btnSaveApiKey').addEventListener('click', async () => {
+      App.Cloud.setPasscode(document.getElementById('passcodeInput').value);
       App.Store.setApiKey(document.getElementById('apiKeyInput').value);
+      App.Cloud.setAzure(document.getElementById('azureKeyInput').value, document.getElementById('azureRegionInput').value);
+      App.Cloud.updateCloudBadge();
       closeModal('modalApi');
-      App.toast(App.Store.getApiKey() ? 'DeepSeek Key 已仅保存至本机浏览器' : '已清除本地 API Key');
+      App.toast('已保存口令与 API 配置（仅存本机浏览器）');
+      if(App.Cloud.getHealth().ok && App.Cloud.getPasscode()){
+        try{
+          const r = await App.Cloud.pull();
+          if(r.pulled){ App.navigate(currentView); App.toast('☁️ 已从 Supabase 云端同步最新进度'); }
+          else{ await App.Cloud.push(); App.toast('☁️ 已将本地进度初始化同步至 Supabase'); }
+        }catch(err){ App.toast('云同步提示：' + err.message); }
+      }
+    });
+    document.getElementById('btnCloudPull').addEventListener('click', async () => {
+      App.Cloud.setPasscode(document.getElementById('passcodeInput').value);
+      try{
+        const r = await App.Cloud.pull();
+        if(r.pulled){ App.navigate(currentView); App.toast('☁️ 已拉取 Supabase 最新数据'); }
+        else App.toast('云端暂无该口令的存档，可先点「推送到云端」');
+      }catch(err){ App.toast(err.message); }
+    });
+    document.getElementById('btnCloudPush').addEventListener('click', async () => {
+      App.Cloud.setPasscode(document.getElementById('passcodeInput').value);
+      try{
+        await App.Cloud.push();
+        App.toast('☁️ 已将当前全部学习进度推送到 Supabase');
+      }catch(err){ App.toast(err.message); }
     });
 
     // Data Export / Import / Reset
@@ -227,7 +266,18 @@ window.IeltsApp = window.IeltsApp || {};
       }
     });
 
-    App.Store.subscribe(() => App.VocabDrawer.updateFabCount());
+    App.Store.subscribe(() => {
+      App.VocabDrawer.updateFabCount();
+      App.Cloud.schedulePush();
+    });
     App.navigate('tutor');
+    App.Cloud.checkHealth().then(async h => {
+      if(h.ok && h.features?.supabase && App.Cloud.getPasscode()){
+        try{
+          const r = await App.Cloud.pull();
+          if(r.pulled) App.navigate(currentView);
+        }catch(e){}
+      }
+    });
   });
 })(window.IeltsApp);

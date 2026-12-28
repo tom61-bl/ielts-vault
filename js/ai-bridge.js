@@ -13,34 +13,40 @@ window.IeltsApp = window.IeltsApp || {};
 
   async function callDeepSeekJSON(systemPrompt, userPrompt, retry = 1){
     const key = App.Store.getApiKey();
-    if(!key) throw new Error('NO_KEY');
+    const useWorkerProxy = App.Cloud && App.Cloud.getHealth().ok && (App.Cloud.getHealth().features?.deepseek || key);
 
-    const body = {
-      model: 'deepseek-chat',
-      messages: [
-        { role: 'system', content: systemPrompt },
-        { role: 'user', content: userPrompt }
-      ],
-      response_format: { type: 'json_object' },
-      temperature: 0.3
-    };
-
-    const res = await fetch(DEEPSEEK_URL, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': 'Bearer ' + key
-      },
-      body: JSON.stringify(body)
-    });
-
-    if(!res.ok){
-      const errText = await res.text().catch(() => '');
-      throw new Error(`DeepSeek API 错误 (${res.status}): ${errText.slice(0, 160)}`);
+    let raw = '';
+    if(useWorkerProxy){
+      const res = await fetch('/api/ai/chat', {
+        method: 'POST',
+        headers: App.Cloud.headers({ 'Content-Type': 'application/json' }),
+        body: JSON.stringify({ system: systemPrompt, user: userPrompt, temperature: 0.3 })
+      });
+      const data = await res.json().catch(() => ({}));
+      if(!res.ok) throw new Error(data.message || data.error || `API 错误 (${res.status})`);
+      raw = data.content || '';
+    }else{
+      if(!key) throw new Error('NO_KEY');
+      const res = await fetch(DEEPSEEK_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key },
+        body: JSON.stringify({
+          model: 'deepseek-chat',
+          messages: [
+            { role: 'system', content: systemPrompt },
+            { role: 'user', content: userPrompt }
+          ],
+          response_format: { type: 'json_object' },
+          temperature: 0.3
+        })
+      });
+      if(!res.ok){
+        const errText = await res.text().catch(() => '');
+        throw new Error(`DeepSeek API 错误 (${res.status}): ${errText.slice(0, 160)}`);
+      }
+      const data = await res.json();
+      raw = data?.choices?.[0]?.message?.content || '';
     }
-
-    const data = await res.json();
-    const raw = data?.choices?.[0]?.message?.content || '';
     try{
       return JSON.parse(stripCodeFence(raw));
     }catch(parseErr){

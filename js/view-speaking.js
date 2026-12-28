@@ -55,6 +55,9 @@ window.IeltsApp = window.IeltsApp || {};
     inputDraft: '',
     recognizing: false,
     recogObj: null,
+    wavRecording: false,
+    lastAudioUrl: null,
+    lastPron: null,
     timerSec: 0,
     timerId: null,
     lastReport: null,
@@ -63,17 +66,52 @@ window.IeltsApp = window.IeltsApp || {};
   };
 
   function speakExaminer(text){
+    if(App.Cloud && App.Cloud.speakExaminerReal){
+      App.Cloud.speakExaminerReal(text, 'en-GB-SoniaNeural');
+      return;
+    }
     try{
       if(!window.speechSynthesis) return;
       window.speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(text);
-      const voices = window.speechSynthesis.getVoices();
-      const uk = voices.find(v => /en-GB/i.test(v.lang)) || voices.find(v => /^en/i.test(v.lang));
-      if(uk) u.voice = uk;
-      u.lang = uk ? uk.lang : 'en-GB';
-      u.rate = 0.98;
+      u.lang = 'en-GB'; u.rate = 0.98;
       window.speechSynthesis.speak(u);
     }catch(e){}
+  }
+
+  function renderPronunciationCard(pron, audioUrl){
+    if(!pron) return '';
+    const colorOf = sc => sc >= 85 ? 'var(--accent)' : (sc >= 65 ? 'var(--cta-amber)' : 'var(--danger)');
+    const bgOf = sc => sc >= 85 ? 'var(--accent-soft)' : (sc >= 65 ? 'var(--gold-soft)' : 'var(--danger-soft)');
+    return `
+      <div style="margin-top:10px;padding:12px 14px;background:var(--surface);border:1px solid var(--line-strong);border-radius:10px">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px">
+          <strong style="font-size:13px;color:var(--sk-speaking-fg)">🎯 Azure 音素级发音与流利度实测</strong>
+          ${audioUrl ? `<audio controls src="${audioUrl}" style="height:28px"></audio>` : ''}
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px">
+          ${[
+            ['准确度 Accuracy', pron.accuracy],
+            ['流利度 Fluency', pron.fluency],
+            ['语调 Prosody', pron.prosody],
+            ['综合发音 Pron', pron.pronScore]
+          ].map(([lbl, val]) => `
+            <div style="background:var(--ground);padding:8px 10px;border-radius:8px;border:1px solid var(--line);text-align:center">
+              <div style="font-family:var(--font-mono);font-size:20px;font-weight:700;color:${colorOf(val)}">${val}</div>
+              <div style="font-size:11px;color:var(--ink-3)">${lbl}</div>
+            </div>
+          `).join('')}
+        </div>
+        ${(pron.words && pron.words.length) ? `
+          <div style="font-size:11.5px;color:var(--ink-3);margin-bottom:5px">逐词发音热力图（悬停查看音素分：绿 ≥85 · 黄 65–84 · 红 &lt;65）：</div>
+          <div style="display:flex;flex-wrap:wrap;gap:5px">
+            ${pron.words.map(w => {
+              const phTip = (w.phonemes || []).map(p => `${p.phoneme}:${p.accuracy}`).join(' ');
+              const tip = `${w.word} (${w.accuracy}分${w.errorType && w.errorType !== 'None' ? ' · ' + w.errorType : ''}) ${phTip}`;
+              return `<span title="${esc(tip)}" style="padding:2px 7px;border-radius:5px;font-family:var(--font-reading);font-size:13.5px;background:${bgOf(w.accuracy)};color:${colorOf(w.accuracy)};font-weight:${w.accuracy<65?'700':'500'};border:1px solid var(--line)">${esc(w.word)} <small style="font-family:var(--font-mono);font-size:10px">${w.accuracy}</small></span>`;
+            }).join('')}
+          </div>` : ''}
+      </div>`;
   }
 
   function stopMockTimer(){
@@ -278,13 +316,15 @@ window.IeltsApp = window.IeltsApp || {};
 
           ${sState.active ? `
             <div class="field">
-              <label>你的回答（支持点击「🎙️ 浏览器语音输入」或按 Windows <code>Win + H</code> 直接开口转文字）</label>
-              <textarea id="spInput" placeholder="开口说英文，或按 Win+H 转写后直接提交...">${esc(sState.inputDraft)}</textarea>
+              <label>你的回答（推荐点「🔴 录音并评发音/流利度」直连 Azure 音素评分，也支持 <code>Win + H</code> / 打字）</label>
+              <textarea id="spInput" placeholder="点击下方录音按钮开口说英文，停止后自动转写并出逐词发音热力图...">${esc(sState.inputDraft)}</textarea>
             </div>
+            ${renderPronunciationCard(sState.lastPron, sState.lastAudioUrl)}
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px">
-              <div style="display:flex;gap:8px">
-                <button class="btn sm ${sState.recognizing?'amber':''}" id="btnVoiceRecog">${sState.recognizing ? '⏹ 停止识别' : '🎙️ 浏览器语音转文字'}</button>
-                <button class="btn sm" id="btnReplayQ">🔊 重听考官问题</button>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button class="btn sm ${sState.wavRecording?'danger':'amber'}" id="btnWavPron">${sState.wavRecording ? '⏹ 停止录音并评分' : '🔴 录音并评发音/流利度 (Azure)'}</button>
+                <button class="btn sm ${sState.recognizing?'accent':''}" id="btnVoiceRecog">${sState.recognizing ? '⏹ 停止' : '🎙️ 浏览器语音'}</button>
+                <button class="btn sm" id="btnReplayQ">🔊 真人考官重读</button>
               </div>
               <button class="btn dark-cta" id="btnSendSpeak" style="height:38px;font-size:13px">提交回答并继续 →</button>
             </div>
@@ -307,6 +347,38 @@ window.IeltsApp = window.IeltsApp || {};
       document.getElementById('btnReplayQ')?.addEventListener('click', () => {
         const lastEx = [...sState.messages].reverse().find(m => m.role === 'examiner');
         if(lastEx) speakExaminer(lastEx.text);
+      });
+      document.getElementById('btnWavPron')?.addEventListener('click', async () => {
+        if(!sState.wavRecording){
+          try{
+            await App.Recorder.start();
+            sState.wavRecording = true;
+            sState.lastPron = null;
+            renderSpeaking();
+            App.toast('🎙️ 正在录制 16kHz 高清语音，说完请点「停止录音并评分」');
+          }catch(err){
+            App.toast('麦克风权限获取失败：' + err.message);
+          }
+        }else{
+          const btn = document.getElementById('btnWavPron');
+          if(btn){ btn.disabled = true; btn.textContent = '⏳ 正在分析音素与流利度...'; }
+          const wavBlob = await App.Recorder.stop();
+          sState.wavRecording = false;
+          if(wavBlob){
+            if(sState.lastAudioUrl) URL.revokeObjectURL(sState.lastAudioUrl);
+            sState.lastAudioUrl = URL.createObjectURL(wavBlob);
+            try{
+              const pron = await App.Cloud.assessPronunciation(wavBlob, '');
+              sState.lastPron = pron;
+              if(pron.transcript) sState.inputDraft = pron.transcript;
+              App.toast(`✅ 发音评估完成：准确度 ${pron.accuracy} · 流利度 ${pron.fluency} · 语调 ${pron.prosody}`);
+            }catch(err){
+              App.toast(err.message);
+              if(String(err.message).includes('AZURE')) App.openApiModal();
+            }
+          }
+          renderSpeaking();
+        }
       });
       document.getElementById('btnVoiceRecog')?.addEventListener('click', () => {
         const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
