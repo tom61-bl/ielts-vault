@@ -55,6 +55,7 @@ export default {
         features: {
           supabase: !!(env.SUPABASE_URL && env.SUPABASE_KEY),
           workersAI: !!env.AI,
+          gemini: !!env.GEMINI_API_KEY,
           deepseek: !!env.DEEPSEEK_API_KEY,
           azure: !!(env.AZURE_SPEECH_KEY && env.AZURE_SPEECH_REGION),
           passcodeRequired: !!env.STUDIO_PASSCODE
@@ -166,6 +167,68 @@ export default {
         const out = await env.AI.run('@cf/openai/whisper-large-v3-turbo', { audio: b64, language: 'en' });
         const transcript = (out && out.text) ? String(out.text).trim() : '';
         return jsonRes({ provider: 'workers-ai-whisper-large-v3-turbo', transcript, wordCount: transcript.split(/\s+/).filter(Boolean).length });
+      }
+
+      // 4c. Gemini Native Audio Listening -> Fluency, Prosody, Stress, Grammar & Lexical Evidence Report
+      if (url.pathname === '/api/gemini-speaking' && request.method === 'POST') {
+        const gKey = (env.GEMINI_API_KEY || '').trim();
+        if (!gKey) return jsonRes({ error: 'GEMINI_NOT_CONFIGURED', message: '未配置 Gemini API Key' }, 400);
+
+        const wavBytes = new Uint8Array(await request.arrayBuffer());
+        if (!wavBytes || wavBytes.byteLength < 1000) return jsonRes({ error: '录音过短，请至少说 2 秒英文' }, 400);
+        const question = decodeURIComponent(request.headers.get('X-Reference-Text') || 'IELTS Speaking answer');
+
+        let bin = '';
+        const chunk = 0x8000;
+        for (let i = 0; i < wavBytes.length; i += chunk) {
+          bin += String.fromCharCode.apply(null, wavBytes.subarray(i, i + chunk));
+        }
+        const b64Audio = btoa(bin);
+
+        const promptText = `You are a certified IELTS Speaking examiner. LISTEN DIRECTLY to this candidate's English audio recording answering: "${question}".
+First transcribe accurately what the candidate actually said (including filler words like um/uh if audible).
+Then evaluate honestly across the 4 IELTS criteria based on what you actually HEAR (pauses, hesitation, rhythm, intonation/prosody, word stress, dropped endings like -s/-ed, mispronounced words, grammar, vocabulary).
+Return ONLY valid JSON matching this schema:
+{
+  "transcript": "exact verbatim transcript",
+  "overall_band": 6.5,
+  "fluency_score": 72,
+  "prosody_score": 68,
+  "pronunciation_score": 70,
+  "grammar_score": 74,
+  "pronunciation_issues": [
+    { "word": "word or phrase", "issue": "Chinese description of what sounded off (e.g. 尾音/d/吞音/重音错位)", "tip": "Chinese tip" }
+  ],
+  "fluency_notes": "Chinese observation on speed, pauses, fillers, rhythm",
+  "doing_well": ["Chinese point 1 with exact quote", "point 2"],
+  "work_on_next": ["Chinese point 1 with exact quote", "point 2"],
+  "sentence_fixes": [
+    { "original": "candidate quote", "improved": "Band 7.5+ natural spoken upgrade", "reason": "Chinese explanation" }
+  ]
+}`;
+
+        const gRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent?key=${gKey}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{
+              parts: [
+                { text: promptText },
+                { inline_data: { mime_type: 'audio/wav', data: b64Audio } }
+              ]
+            }],
+            generationConfig: { response_mime_type: 'application/json', temperature: 0.25 }
+          })
+        });
+        const gData = await gRes.json().catch(() => null);
+        if (!gRes.ok) return jsonRes({ error: `Gemini API error (${gRes.status})`, detail: gData }, gRes.status);
+        const rawText = (gData?.candidates?.[0]?.content?.parts?.[0]?.text || '').trim()
+          .replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
+        try {
+          return jsonRes({ mode: 'gemini', ...JSON.parse(rawText) });
+        } catch {
+          return jsonRes({ mode: 'gemini', _rawFallback: rawText, transcript: '' });
+        }
       }
 
       // 5. Azure Speech Pronunciation Assessment (16kHz PCM WAV -> Phoneme Accuracy, Fluency, Prosody)

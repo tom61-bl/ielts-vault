@@ -129,7 +129,7 @@ window.IeltsApp = window.IeltsApp || {};
     },
     async assessPronunciation(wavBlob, referenceText = ''){
       if(!health.ok) throw new Error('当前非 Cloudflare 云端环境，无法调用发音评估接口');
-      // If Azure is configured, get phoneme-level pronunciation + fluency + prosody
+      // 1. Azure phoneme-level pronunciation (if configured)
       if(health.features?.azure || this.getAzureKey()){
         const res = await fetch('/api/pronunciation', {
           method: 'POST',
@@ -142,12 +142,26 @@ window.IeltsApp = window.IeltsApp || {};
         const data = await res.json();
         if(res.ok) return { mode: 'azure', ...data };
       }
-      // Otherwise seamlessly use FREE Cloudflare Workers AI Whisper Large V3 Turbo!
+      // 2. Gemini native multimodal audio listening (fluency, prosody, pronunciation issues, grammar!)
+      if(health.features?.gemini){
+        const res = await fetch('/api/gemini-speaking', {
+          method: 'POST',
+          headers: this.headers({
+            'Content-Type': 'audio/wav',
+            'X-Reference-Text': encodeURIComponent(referenceText || '')
+          }),
+          body: wavBlob
+        });
+        const data = await res.json();
+        if(res.ok) return { mode: 'gemini', ...data };
+        throw new Error(data.message || data.error || 'Gemini 音频评估失败');
+      }
+      // 3. Free Cloudflare Workers AI Whisper Large V3 Turbo fallback
       if(health.features?.workersAI){
         const stt = await this.transcribeFree(wavBlob);
         return { mode: 'workers-ai', transcript: stt.transcript, wordCount: stt.wordCount, provider: stt.provider };
       }
-      throw new Error('未检测到可用的语音识别服务，请配置 Azure Key 或开启 Workers AI');
+      throw new Error('未检测到可用的语音识别服务，请配置 Gemini / Azure Key 或开启 Workers AI');
     }
   };
 

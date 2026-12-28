@@ -83,6 +83,39 @@ window.IeltsApp = window.IeltsApp || {};
     if(!pron) return '';
     const colorOf = sc => sc >= 85 ? 'var(--accent)' : (sc >= 65 ? 'var(--cta-amber)' : 'var(--danger)');
     const bgOf = sc => sc >= 85 ? 'var(--accent-soft)' : (sc >= 65 ? 'var(--gold-soft)' : 'var(--danger-soft)');
+    if(pron.mode === 'gemini'){
+      return `
+        <div style="margin-top:10px;padding:12px 14px;background:var(--surface);border:1px solid var(--line-strong);border-radius:10px">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px">
+            <strong style="font-size:13px;color:var(--cta-amber)">🎧 Gemini 原生直听录音诊断 · 估算 Band ${esc(pron.overall_band || '—')}</strong>
+            ${audioUrl ? `<audio controls src="${audioUrl}" style="height:28px"></audio>` : ''}
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px">
+            ${[
+              ['发音 Pronunciation', pron.pronunciation_score],
+              ['流利度 Fluency', pron.fluency_score],
+              ['语调 Prosody', pron.prosody_score],
+              ['语法 Grammar', pron.grammar_score]
+            ].map(([lbl, val]) => `
+              <div style="background:var(--ground);padding:8px 10px;border-radius:8px;border:1px solid var(--line);text-align:center">
+                <div style="font-family:var(--font-mono);font-size:20px;font-weight:700;color:${colorOf(Number(val)||0)}">${esc(val ?? '—')}</div>
+                <div style="font-size:11px;color:var(--ink-3)">${lbl}</div>
+              </div>
+            `).join('')}
+          </div>
+          ${pron.fluency_notes ? `<div style="font-size:12.5px;color:var(--ink-2);margin-bottom:8px"><strong>流畅度/节奏观察：</strong>${esc(pron.fluency_notes)}</div>` : ''}
+          ${(pron.pronunciation_issues && pron.pronunciation_issues.length) ? `
+            <div style="margin-bottom:8px">
+              <div style="font-size:11.5px;color:var(--ink-3);margin-bottom:4px">听出的发音/重音瑕疵：</div>
+              ${pron.pronunciation_issues.map(it => `<div style="padding:5px 8px;border-left:3px solid var(--danger);background:var(--danger-soft);border-radius:0 5px 5px 0;font-size:12.5px;margin-bottom:4px"><strong>${esc(it.word)}</strong>：${esc(it.issue)} <span style="color:var(--ink-2)">（${esc(it.tip || '')}）</span></div>`).join('')}
+            </div>` : ''}
+          ${(pron.sentence_fixes && pron.sentence_fixes.length) ? `
+            <div>
+              <div style="font-size:11.5px;color:var(--ink-3);margin-bottom:4px">原话 → Band 7.5+ 升级：</div>
+              ${pron.sentence_fixes.map(f => `<div style="padding:5px 8px;border-left:3px solid var(--accent);background:var(--ground);border-radius:0 5px 5px 0;font-size:12.5px;margin-bottom:4px"><span style="color:var(--danger);text-decoration:line-through">${esc(f.original)}</span> → <strong style="color:var(--accent)">${esc(f.improved)}</strong><div style="color:var(--ink-3);font-size:11.5px">${esc(f.reason || '')}</div></div>`).join('')}
+            </div>` : ''}
+        </div>`;
+    }
     return `
       <div style="margin-top:10px;padding:12px 14px;background:var(--surface);border:1px solid var(--line-strong);border-radius:10px">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px">
@@ -322,7 +355,7 @@ window.IeltsApp = window.IeltsApp || {};
             ${renderPronunciationCard(sState.lastPron, sState.lastAudioUrl)}
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px">
               <div style="display:flex;gap:8px;flex-wrap:wrap">
-                <button class="btn sm ${sState.wavRecording?'danger':'amber'}" id="btnWavPron">${sState.wavRecording ? '⏹ 停止录音并转写/评分' : '🔴 录音（免费云端 Whisper / Azure 评分）'}</button>
+                <button class="btn sm ${sState.wavRecording?'danger':'amber'}" id="btnWavPron">${sState.wavRecording ? '⏹ 停止录音并直听评分' : '🔴 录音并评分（Gemini 直听 / Azure）'}</button>
                 <button class="btn sm ${sState.recognizing?'accent':''}" id="btnVoiceRecog">${sState.recognizing ? '⏹ 停止' : '🎙️ 浏览器语音'}</button>
                 <button class="btn sm" id="btnReplayQ">🔊 真人考官重读</button>
               </div>
@@ -368,15 +401,20 @@ window.IeltsApp = window.IeltsApp || {};
             if(sState.lastAudioUrl) URL.revokeObjectURL(sState.lastAudioUrl);
             sState.lastAudioUrl = URL.createObjectURL(wavBlob);
             try{
-              const res = await App.Cloud.assessPronunciation(wavBlob, '');
+              const lastEx = [...sState.messages].reverse().find(m => m.role === 'examiner');
+              const res = await App.Cloud.assessPronunciation(wavBlob, lastEx ? lastEx.text : '');
               if(res.mode === 'azure'){
                 sState.lastPron = res;
                 if(res.transcript) sState.inputDraft = res.transcript;
                 App.toast(`✅ Azure 发音评估完成：准确度 ${res.accuracy} · 流利度 ${res.fluency} · 语调 ${res.prosody}`);
+              }else if(res.mode === 'gemini'){
+                sState.lastPron = res;
+                if(res.transcript) sState.inputDraft = res.transcript;
+                App.toast(`✅ Gemini 原生直听评分完成：估算 Band ${res.overall_band || '—'}`);
               }else{
                 sState.lastPron = null;
                 if(res.transcript) sState.inputDraft = res.transcript;
-                App.toast(`✅ 免费云端 Whisper 转写完成（${res.wordCount || 0} 词），点右侧提交给考官/DeepSeek！`);
+                App.toast(`✅ 免费云端 Whisper 转写完成（${res.wordCount || 0} 词），点右侧提交给考官！`);
               }
             }catch(err){
               App.toast(err.message);
