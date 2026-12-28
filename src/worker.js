@@ -207,28 +207,55 @@ Return ONLY valid JSON matching this schema:
   ]
 }`;
 
-        const gRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent?key=${gKey}`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [{
-              parts: [
-                { text: promptText },
-                { inline_data: { mime_type: 'audio/wav', data: b64Audio } }
-              ]
-            }],
-            generationConfig: { response_mime_type: 'application/json', temperature: 0.25 }
-          })
-        });
-        const gData = await gRes.json().catch(() => null);
-        if (!gRes.ok) return jsonRes({ error: `Gemini API error (${gRes.status})`, detail: gData }, gRes.status);
-        const rawText = (gData?.candidates?.[0]?.content?.parts?.[0]?.text || '').trim()
-          .replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
-        try {
-          return jsonRes({ mode: 'gemini', ...JSON.parse(rawText) });
-        } catch {
-          return jsonRes({ mode: 'gemini', _rawFallback: rawText, transcript: '' });
+        const modelsToTry = ['gemini-2.5-flash', 'gemini-flash-lite-latest', 'gemini-2.5-flash-lite', 'gemini-flash-latest'];
+        let lastErr = null;
+        for (const model of modelsToTry) {
+          try {
+            const gRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${gKey}`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                contents: [{
+                  parts: [
+                    { text: promptText },
+                    { inline_data: { mime_type: 'audio/wav', data: b64Audio } }
+                  ]
+                }],
+                generationConfig: { response_mime_type: 'application/json', temperature: 0.25 }
+              })
+            });
+            const gData = await gRes.json().catch(() => null);
+            if (!gRes.ok) {
+              lastErr = { status: gRes.status, model, detail: gData };
+              if (gRes.status === 503 || gRes.status === 429 || gRes.status === 404) continue;
+              return jsonRes({ error: `Gemini API error (${gRes.status})`, model, detail: gData }, gRes.status);
+            }
+            const rawText = (gData?.candidates?.[0]?.content?.parts?.[0]?.text || '').trim()
+              .replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
+            try {
+              return jsonRes({ mode: 'gemini', modelUsed: model, ...JSON.parse(rawText) });
+            } catch {
+              return jsonRes({ mode: 'gemini', modelUsed: model, _rawFallback: rawText, transcript: '' });
+            }
+          } catch (e) {
+            lastErr = { status: 500, model, message: e.message };
+          }
         }
+        // Final graceful fallback: free Cloudflare Workers AI Whisper transcription so user never loses their recording
+        if (env.AI) {
+          try {
+            const out = await env.AI.run('@cf/openai/whisper-large-v3-turbo', { audio: b64Audio, language: 'en' });
+            const transcript = (out && out.text) ? String(out.text).trim() : '';
+            return jsonRes({
+              mode: 'workers-ai',
+              provider: 'workers-ai-whisper-large-v3-turbo',
+              transcript,
+              wordCount: transcript.split(/\s+/).filter(Boolean).length,
+              fallbackReason: 'Gemini 当前高峰繁忙 (503)，已自动切换免费 Whisper 保留转写'
+            });
+          } catch (e) {}
+        }
+        return jsonRes({ error: `Gemini 高峰繁忙 (${lastErr?.status || 503})，请稍后重试`, detail: lastErr }, 503);
       }
 
       // 5. Azure Speech Pronunciation Assessment (16kHz PCM WAV -> Phoneme Accuracy, Fluency, Prosody)
