@@ -27,7 +27,8 @@ window.IeltsApp = window.IeltsApp || {};
       vocab: clone(App.DEFAULT_VOCAB).map(v => ({ ...v, nextReview: 0, createdAt: Date.now() })),
       drafts: [],            // Writing history + optional DeepSeek 4-criterion report
       speakingHistory: [],   // Speaking Part 1->2->3 mock sessions + drilling transcripts + report
-      tutorNotes: []         // Saved AI Personal Tutor weekly diagnoses
+      tutorNotes: [],        // Saved AI Personal Tutor weekly diagnoses
+      highlights: {}         // Reading passage highlights persisted per setId: { [setId]: [{pid, text, cls}] }
     };
   }
 
@@ -49,7 +50,8 @@ window.IeltsApp = window.IeltsApp || {};
           vocab: Array.isArray(p.vocab) ? p.vocab : def.vocab,
           drafts: Array.isArray(p.drafts) ? p.drafts : [],
           speakingHistory: Array.isArray(p.speakingHistory) ? p.speakingHistory : [],
-          tutorNotes: Array.isArray(p.tutorNotes) ? p.tutorNotes : []
+          tutorNotes: Array.isArray(p.tutorNotes) ? p.tutorNotes : [],
+          highlights: (p.highlights && typeof p.highlights === 'object') ? p.highlights : {}
         };
       }
       // Migrate from v2 or v1 losslessly

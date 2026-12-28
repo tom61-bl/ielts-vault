@@ -12,7 +12,8 @@ window.IeltsApp = window.IeltsApp || {};
     const daysLeft = Math.max(0, Math.ceil((new Date(st.goal.examDate) - Date.now()) / 86400000));
     const rAtt = st.attempts.filter(a => a.skill === 'reading');
     const lAtt = st.attempts.filter(a => a.skill === 'listening');
-    const avg = arr => arr.length ? Math.round(arr.reduce((s, a) => s + (a.score / a.total) * 100, 0) / arr.length) + '%' : '—';
+    const avg = arr => arr.length ? Math.round(arr.reduce((s, a) => s + (a.score / a.total) * 100, 0) / arr.length) + '%' : '待开启';
+    const isFreshUser = !st.attempts.length && !st.drafts.length && !st.speakingHistory.length;
     const rMistakes = st.mistakes.filter(m => m.skill === 'reading' && !m.mastered).length;
     const lMistakes = st.mistakes.filter(m => m.skill === 'listening' && !m.mastered).length;
     const masteredTpl = st.templates.filter(t => t.mastery === 2).length;
@@ -67,10 +68,23 @@ window.IeltsApp = window.IeltsApp || {};
         </div>
       </div>
 
-      <!-- Cathoven 4-Skill Cards -->
+      <!-- Beginner 3-Step Starter Path (shown when fresh) -->
+      ${isFreshUser ? `
+      <div class="panel" style="margin-bottom:18px;border-left:3px solid var(--cta-amber);padding:14px 18px">
+        <div style="font-size:12px;font-weight:700;color:var(--cta-amber);margin-bottom:6px">👋 第一次来？推荐 3 步快速上手（约 25 分钟）</div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+          <button class="btn sm" data-quick-go="reading">1. 先做 1 篇阅读热身（划词/高亮）</button>
+          <span style="color:var(--ink-3)">→</span>
+          <button class="btn sm" data-quick-go="listening">2. 再听 1 节听力（抓改口诱饵）</button>
+          <span style="color:var(--ink-3)">→</span>
+          <button class="btn sm" data-quick-go="speaking">3. 试 1 轮口语模考（自动追问）</button>
+        </div>
+      </div>` : ''}
+
+      <!-- 4-Skill Cards -->
       <div class="sec-head">
         <h2>四科备考工作台（点击进入刷题与本科历史记录）</h2>
-        <span style="font-size:12.5px;color:var(--ink-3)">左下角「📚 生词本」全站随时可用</span>
+        <span style="font-size:12.5px;color:var(--ink-3)">底部「📚 生词本」全站随时可用</span>
       </div>
       <div class="grid-4">
         <div class="skill-card" data-go="listening">
@@ -116,13 +130,13 @@ window.IeltsApp = window.IeltsApp || {};
 
       <!-- Personal Tutor Output Area -->
       <div class="sec-head">
-        <h2>个人导师诊断报告（Catbot / Joe Speaking 证据化范式）</h2>
-        <span style="font-size:12px;color:var(--ink-3)">支持免 API 一键复制到外部 AI，或填入 DeepSeek Key 站内直出</span>
+        <h2>个人导师诊断报告（证据化复盘）</h2>
+        <span style="font-size:12px;color:var(--ink-3)">免 API 可一键复制到外部 AI，或填入 DeepSeek Key 站内直出</span>
       </div>
       <div id="tutorReportArea">
         ${latestTutor ? renderTutorReportCard(latestTutor) : `
           <div class="panel">
-            <p style="font-size:14px;color:var(--ink-2);margin-bottom:10px">还没有生成过站内周报。你可以直接点击右上角 <strong>「📋 一键复制本周学习摘要」</strong>，把四科数据免费粘贴到 <strong>ChatGPT / Claude / 豆包 / Kimi / DeepSeek</strong> 获取深度诊断；或者点右上角 <code>🔑 API</code> 填入 DeepSeek Key 后点击 <strong>「✨ DeepSeek 站内诊断」</strong>。</p>
+            <p style="font-size:14px;color:var(--ink-2);margin-bottom:10px">还没有生成过站内周报。你可以直接点击<strong>上方</strong> <strong>「📋 一键复制本周学习摘要」</strong>，把四科数据免费粘贴到 <strong>ChatGPT / Claude / 豆包 / Kimi / DeepSeek</strong> 获取深度诊断；或者点<strong>右上角</strong> <code>☁️ 云同步/口令</code> 填入 DeepSeek Key 后点击 <strong>「✨ DeepSeek 站内诊断」</strong>。</p>
             <details style="margin-top:8px">
               <summary style="cursor:pointer;font-size:12.5px;color:var(--accent);font-weight:600">预览当前将被复制的学习档案 Prompt</summary>
               <pre style="margin-top:10px;padding:12px;background:var(--ground);border:1px solid var(--line);border-radius:8px;font-family:var(--font-mono);font-size:11.5px;white-space:pre-wrap;max-height:260px;overflow-y:auto">${esc(App.AI.buildWeeklyPrompt())}</pre>
@@ -135,6 +149,9 @@ window.IeltsApp = window.IeltsApp || {};
     // Bind events
     root.querySelectorAll('.skill-card').forEach(el => {
       el.addEventListener('click', () => App.navigate(el.dataset.go));
+    });
+    root.querySelectorAll('[data-quick-go]').forEach(el => {
+      el.addEventListener('click', () => App.navigate(el.dataset.quickGo));
     });
 
     document.getElementById('goalBandSel').addEventListener('change', e => {

@@ -159,9 +159,13 @@ window.IeltsApp = window.IeltsApp || {};
 
     body.innerHTML = `
       <div class="exam-bar">
-        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-          <select id="wPromptSel" class="btn sm" style="max-width:320px">
-            ${App.WRITING_PROMPTS.map(p => `<option value="${p.id}" ${p.id===wState.promptId?'selected':''}>[${p.task} · ${p.type}] ${p.prompt.slice(0,42)}...</option>`).join('')}
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;flex:1;min-width:260px">
+          <div style="display:flex;gap:4px">
+            <button class="btn sm ${pObj.task==='Task 2'?'accent':''}" id="btnQuickTask2">Task 2</button>
+            <button class="btn sm ${pObj.task==='Task 1'?'accent':''}" id="btnQuickTask1">Task 1 图表</button>
+          </div>
+          <select id="wPromptSel" class="btn sm" style="max-width:440px;flex:1;text-align:left">
+            ${App.WRITING_PROMPTS.map(p => `<option value="${p.id}" ${p.id===wState.promptId?'selected':''}>[${p.task} · ${p.type}] ${p.prompt.slice(0,58)}...</option>`).join('')}
           </select>
           <span class="exam-timer" id="wTimerDisp">${fmtTime(wState.timerSec)}</span>
           <button class="btn sm" id="btnWTimerToggle">${wState.timerId ? '⏸ 暂停' : '▶ 开始计时'}</button>
@@ -212,6 +216,14 @@ window.IeltsApp = window.IeltsApp || {};
       </div>
     `;
 
+    document.getElementById('btnQuickTask1')?.addEventListener('click', () => {
+      const t1 = App.WRITING_PROMPTS.find(p => p.task === 'Task 1');
+      if(t1){ stopTimer(); wState.promptId = t1.id; wState.timerSec = t1.minutes * 60; wState.lastReport = null; renderWriting(); }
+    });
+    document.getElementById('btnQuickTask2')?.addEventListener('click', () => {
+      const t2 = App.WRITING_PROMPTS.find(p => p.task === 'Task 2');
+      if(t2){ stopTimer(); wState.promptId = t2.id; wState.timerSec = t2.minutes * 60; wState.lastReport = null; renderWriting(); }
+    });
     document.getElementById('wPromptSel').addEventListener('change', e => {
       stopTimer();
       wState.promptId = e.target.value;

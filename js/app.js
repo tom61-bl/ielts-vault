@@ -94,6 +94,7 @@ window.IeltsApp = window.IeltsApp || {};
       if(e.target.tagName === 'MARK' && e.target.classList.contains('user-hl')){
         const text = document.createTextNode(e.target.textContent);
         e.target.replaceWith(text);
+        if(App.onHighlightChanged) App.onHighlightChanged();
       }
     });
   };

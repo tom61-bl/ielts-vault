@@ -39,6 +39,50 @@ window.IeltsApp = window.IeltsApp || {};
     return dock;
   }
 
+  function saveHighlightsForSet(setId){
+    const pane = document.getElementById('readingPassagePane');
+    if(!pane || !setId) return;
+    const saved = [];
+    pane.querySelectorAll('p.passage-para[data-pid]').forEach(p => {
+      const pid = p.dataset.pid;
+      p.querySelectorAll('mark.user-hl').forEach(m => {
+        const cls = ['yellow','green','blue','red','underline'].find(c => m.classList.contains(c)) || 'yellow';
+        const text = (m.textContent || '').trim();
+        if(text) saved.push({ pid, text, cls });
+      });
+    });
+    App.Store.state.highlights = App.Store.state.highlights || {};
+    App.Store.state.highlights[setId] = saved;
+    App.Store.save();
+  }
+
+  function restoreHighlightsForSet(setId){
+    const pane = document.getElementById('readingPassagePane');
+    const saved = (App.Store.state.highlights && App.Store.state.highlights[setId]) || [];
+    if(!pane || !saved.length) return;
+    saved.forEach(({ pid, text, cls }) => {
+      const p = pane.querySelector(`p.passage-para[data-pid="${pid}"]`);
+      if(!p || !text) return;
+      const walker = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);
+      let node;
+      while((node = walker.nextNode())){
+        if(node.parentElement && node.parentElement.tagName === 'MARK') continue;
+        if(node.parentElement && node.parentElement.classList.contains('p-lbl')) continue;
+        const idx = node.nodeValue.indexOf(text);
+        if(idx >= 0){
+          const range = document.createRange();
+          range.setStart(node, idx);
+          range.setEnd(node, idx + text.length);
+          const mark = document.createElement('mark');
+          mark.className = 'user-hl ' + (cls || 'yellow');
+          mark.title = '点击可取消高亮';
+          try{ range.surroundContents(mark); }catch(e){}
+          break;
+        }
+      }
+    });
+  }
+
   function renderSkillMistakes(skill){
     const st = App.Store.state;
     const atts = st.attempts.filter(a => a.skill === skill);
@@ -69,6 +113,7 @@ window.IeltsApp = window.IeltsApp || {};
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px">
             <span class="tag ${skill}">${esc(m.setTitle)} · Q${esc(m.qNum)}</span>
             <div style="display:flex;gap:4px;flex-wrap:wrap">
+              <button class="btn sm" data-mact="jump" title="回到原卷并定位到这道题">↩ ${skill==='reading'?'回到原文':'回到精听'}</button>
               ${colorBtns.map(cb => `<button class="btn sm" data-mact="color" data-c="${cb.k}" style="${m.color===cb.k?'border-color:var(--ink);font-weight:700;background:var(--surface-2)':''}">${cb.lbl}</button>`).join('')}
               <button class="btn sm ${m.mastered?'accent':''}" data-mact="toggle">${m.mastered ? '✓ 已攻克' : '标记攻克'}</button>
             </div>
@@ -97,7 +142,37 @@ window.IeltsApp = window.IeltsApp || {};
         const m = App.Store.state.mistakes.find(x => x.id === panel.dataset.mid);
         if(!m) return;
         const act = el.dataset.mact;
-        if(act === 'color'){ m.color = el.dataset.c; App.Store.save(); rerender(); }
+        if(act === 'jump'){
+          if(m.skill === 'reading'){
+            const set = App.READING_SETS.find(x => x.id === m.setId || x.title === m.setTitle);
+            if(!set){ App.toast('未找到对应阅读试卷'); return; }
+            rState.activeSetId = set.id;
+            rState.answers = {};
+            rState.submitted = false;
+            rState.timerSec = set.minutes * 60;
+            startReadingTimer();
+            renderReading();
+            setTimeout(() => {
+              const qObj = set.groups.flatMap(g => g.questions).find(q => q.id === m.qId || q.num === m.qNum);
+              const card = qObj && document.getElementById('qcard_' + qObj.id);
+              if(card){ card.scrollIntoView({ behavior:'smooth', block:'center' }); card.classList.add('flash-focus'); }
+            }, 80);
+          }else{
+            const set = App.LISTENING_SETS.find(x => x.id === m.setId || x.title === m.setTitle);
+            if(!set){ App.toast('未找到对应听力节次'); return; }
+            lState.activeSetId = set.id;
+            lState.answers = {};
+            lState.submitted = false;
+            lState.showScript = true;
+            renderListening();
+            setTimeout(() => {
+              const qObj = set.questions.find(q => q.id === m.qId || q.num === m.qNum);
+              const card = qObj && document.getElementById('lcard_' + qObj.id);
+              if(card){ card.scrollIntoView({ behavior:'smooth', block:'center' }); card.classList.add('flash-focus'); }
+            }, 80);
+          }
+        }
+        else if(act === 'color'){ m.color = el.dataset.c; App.Store.save(); rerender(); }
         else if(act === 'toggle'){ m.mastered = !m.mastered; App.Store.save(); rerender(); }
         else if(act === 'save-note'){
           m.note = panel.querySelector('[data-mact="note-input"]').value.trim();
@@ -163,9 +238,9 @@ window.IeltsApp = window.IeltsApp || {};
     root.innerHTML = `
       <div class="hero-header">
         <div>
-          <div class="kicker">Reading Studio · BurningVocab Silky Paper Mode</div>
+          <div class="kicker">Reading Studio · 沉浸双栏真题模式</div>
           <h1>📖 雅思阅读真题工作台</h1>
-          <p class="sub">1:1 对标燃烧词汇真题体验：<strong>多色荧光笔 + 下划线 + 一键撤销 + 缩放排版 + 底部常驻题号跳板与查答案条</strong>，选中任意词自动收进左下角生词本。</p>
+          <p class="sub"><strong>多色荧光笔 + 下划线 + 一键撤销（自动保存高亮痕迹）+ 字号缩放 + 底部题号跳板与查答案条</strong>，选中任意词自动收进生词本。</p>
         </div>
         <span class="tag reading">已练 ${rAtt.length} 次 · 待攻克错题 ${rMistakes}</span>
       </div>
@@ -229,11 +304,14 @@ window.IeltsApp = window.IeltsApp || {};
           <span style="font-size:11.5px;color:var(--ink-3)">画笔：</span>
           ${['yellow','green','blue','red'].map(c => `<button class="hl-swatch hl-${c} ${rState.hlColor===c?'active':''}" data-hlc="${c}" title="高亮颜色：${c}"></button>`).join('')}
           <button class="btn sm ${rState.hlColor==='underline'?'accent':''}" data-hlc="underline" title="下划线模式">U̲</button>
-          <button class="btn sm" id="btnHlUndo" title="撤销上一次高亮">↩ 撤销</button>
+          <button class="btn sm" id="btnHlUndo" title="撤销上一次高亮 (Ctrl+Z)">↩ 撤销</button>
+          <button class="btn sm" id="btnHlClear" title="清空本篇全部高亮">清空</button>
           <span style="color:var(--line-strong)">|</span>
-          <button class="btn sm" id="btnZoomOut">A-</button>
-          <span style="font-family:var(--font-mono);font-size:11.5px;min-width:38px;text-align:center">${rState.zoom}%</span>
-          <button class="btn sm" id="btnZoomIn">A+</button>
+          <span class="tool-zoom-group">
+            <button class="btn sm" id="btnZoomOut">A-</button>
+            <span style="font-family:var(--font-mono);font-size:11.5px;min-width:36px;text-align:center">${rState.zoom}%</span>
+            <button class="btn sm" id="btnZoomIn">A+</button>
+          </span>
         </div>
       </div>
 
@@ -305,9 +383,16 @@ window.IeltsApp = window.IeltsApp || {};
       const last = hlUndoStack.pop();
       if(last && last.parentNode){
         last.replaceWith(document.createTextNode(last.textContent));
+        saveHighlightsForSet(set.id);
       }else{
         App.toast('没有可撤销的高亮');
       }
+    });
+    document.getElementById('btnHlClear').addEventListener('click', () => {
+      document.querySelectorAll('#readingPassagePane mark.user-hl').forEach(m => m.replaceWith(document.createTextNode(m.textContent)));
+      hlUndoStack = [];
+      saveHighlightsForSet(set.id);
+      App.toast('已清空本篇高亮');
     });
 
     dock.querySelectorAll('[data-jump-q]').forEach(d => d.addEventListener('click', () => {
@@ -332,7 +417,7 @@ window.IeltsApp = window.IeltsApp || {};
         const ua = (rState.answers[q.id] || '').trim();
         const ok = q.answer.some(a => a.toLowerCase() === ua.toLowerCase());
         if(ok) score++;
-        else App.Store.addMistake({ skill:'reading', setTitle:set.title, qNum:q.num, stem:q.stem, userAns:ua, rightAns:q.answer[0], exp:q.exp, date:now });
+        else App.Store.addMistake({ skill:'reading', setId:set.id, qId:q.id, setTitle:set.title, qNum:q.num, stem:q.stem, userAns:ua, rightAns:q.answer[0], exp:q.exp, date:now });
       });
       App.Store.state.attempts.unshift({ id: App.Store.uid('att'), skill:'reading', setId:set.id, title:set.title, score, total:allQs.length, date:now });
       App.Store.save();
@@ -364,13 +449,9 @@ window.IeltsApp = window.IeltsApp || {};
     });
 
     const passagePane = document.getElementById('readingPassagePane');
-    passagePane.addEventListener('click', e => {
-      const m = e.target.closest('mark.user-hl');
-      if(m && !window.getSelection().toString().trim()){
-        m.replaceWith(document.createTextNode(m.textContent));
-      }
-    });
-    App.onHighlightCreated = markEl => { markEl.title = '点击可取消高亮'; hlUndoStack.push(markEl); };
+    restoreHighlightsForSet(set.id);
+    App.onHighlightCreated = markEl => { markEl.title = '点击可取消高亮'; hlUndoStack.push(markEl); saveHighlightsForSet(set.id); };
+    App.onHighlightChanged = () => saveHighlightsForSet(set.id);
     App.attachSelectionPopover(passagePane);
   }
 
@@ -447,14 +528,14 @@ window.IeltsApp = window.IeltsApp || {};
     root.innerHTML = `
       <div class="hero-header">
         <div>
-          <div class="kicker">Listening Studio · BurningVocab Bottom Player Dock</div>
+          <div class="kicker">Listening Studio · 精听播放器模式</div>
           <h1>🎧 雅思听力精听工作台</h1>
-          <p class="sub">1:1 复刻燃烧词汇<strong>底部常驻听力播放器条</strong>（播放 / 进度条 / 倍速循环 / 听力原文 / 查答案），支持 <code>0.75x–1.5x</code> 逐句点击精听与本地 MP3 挂载。</p>
+          <p class="sub">底部常驻播放条（上一句 / 播放 / 下一句 / <strong>可点击进度条</strong> / 倍速循环 / 原文分屏），内置英音朗读开箱即用，支持键盘 <code>Space / ← / →</code> 盲听与挂载本地 MP3。</p>
         </div>
         <span class="tag listening">已练 ${lAtt.length} 次 · 待攻克错题 ${lMistakes}</span>
       </div>
       <div class="subtabs">
-        <button class="subtab ${lState.tab==='papers'?'active':''}" data-ltab="papers">精听题库 (${App.LISTENING_SETS.length} 节 · 30 题)</button>
+        <button class="subtab ${lState.tab==='papers'?'active':''}" data-ltab="papers">精听题库 (${App.LISTENING_SETS.length} 节 · ${App.LISTENING_SETS.reduce((s,x)=>s+x.questions.length,0)} 题)</button>
         <button class="subtab ${lState.tab==='history'?'active':''}" data-ltab="history">历史记录与错题 (${lMistakes})</button>
         <button class="subtab ${lState.tab==='guide'?'active':''}" data-ltab="guide">滚雪球与三色精听攻略</button>
       </div>
@@ -502,7 +583,8 @@ window.IeltsApp = window.IeltsApp || {};
           <button class="btn sm" id="btnExitL">← 返回列表</button>
           <strong style="font-size:13.5px">${esc(set.title)}</strong>
         </div>
-        <div style="display:flex;align-items:center;gap:8px">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <span style="font-size:11.5px;color:var(--ink-3)">内置英音开箱即用，也可</span>
           <label class="btn sm" style="cursor:pointer">📂 挂载本地 MP3/M4A<input type="file" id="localAudioInput" accept="audio/*" style="display:none"></label>
           ${lState.audioUrl ? `<audio id="localAudioEl" controls src="${lState.audioUrl}" style="height:28px"></audio>` : ''}
         </div>
@@ -617,7 +699,7 @@ window.IeltsApp = window.IeltsApp || {};
         const norm = ua.toLowerCase().replace(/\s+/g, ' ');
         const ok = q.answer.some(a => a.toLowerCase() === norm);
         if(ok) score++;
-        else App.Store.addMistake({ skill:'listening', setTitle:set.title, qNum:q.num, stem:q.stem, userAns:ua, rightAns:q.answer[0], exp:q.exp, date:now });
+        else App.Store.addMistake({ skill:'listening', setId:set.id, qId:q.id, setTitle:set.title, qNum:q.num, stem:q.stem, userAns:ua, rightAns:q.answer[0], exp:q.exp, date:now });
       });
       App.Store.state.attempts.unshift({ id: App.Store.uid('att'), skill:'listening', setId:set.id, title:set.title, score, total:set.questions.length, date:now });
       App.Store.save();

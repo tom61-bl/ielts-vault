@@ -241,13 +241,13 @@ window.IeltsApp = window.IeltsApp || {};
         <div class="band-hero">
           <div>
             <div class="tag speaking" style="margin-bottom:6px">SPEAKING EVIDENCE REPORT · CEFR ${esc(r.cefr || 'B2')}</div>
-            <h3 style="font-size:17px">Joe Speaking 式证据化诊断报告</h3>
+            <h3 style="font-size:17px">证据化口语诊断报告</h3>
           </div>
-          <div style="text-align:right">
-            <div class="band-big">${esc(r.overall_band || '6.5')}</div>
-            <div style="font-size:11px;color:var(--ink-3)">已忽略语音转写标点 · 聚焦语法/用词/逻辑</div>
+            <div style="text-align:right">
+              <div class="band-big">${esc(r.overall_band || '6.5')}</div>
+              <div style="font-size:11px;color:var(--ink-3)">已忽略语音转写标点 · 聚焦语法/用词/逻辑</div>
+            </div>
           </div>
-        </div>
         <div class="summary-cols">
           <div class="summary-box well"><h4>DOING WELL</h4><ul style="padding-left:16px">${(r.doing_well||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
           <div class="summary-box next"><h4>WORK ON NEXT</h4><ul style="padding-left:16px">${(r.work_on_next||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
@@ -287,9 +287,9 @@ window.IeltsApp = window.IeltsApp || {};
     root.innerHTML = `
       <div class="hero-header">
         <div>
-          <div class="kicker">Speaking Studio · Joe Speaking Drilling + Baimao 26 Skeletons</div>
+          <div class="kicker">Speaking Studio · Part 1–2–3 连续模考 & 26 骨架库</div>
           <h1>🗣️ 雅思口语模考与白猫骨架库</h1>
-          <p class="sub"><strong>Part 1 → Part 2（1分准备+2分陈述）→ Part 3 连续模考</strong>，回答太短会自动触发考官<strong>动态追问（Drilling）</strong>；推荐直接按 <code>Win + H</code> 或点击下方语音按钮开口转写。</p>
+          <p class="sub"><strong>Part 1 → Part 2（1分准备+2分陈述）→ Part 3 连续模考</strong>，回答太短会自动触发考官<strong>动态追问（Drilling）</strong>；支持直接点击录音评分（Windows 可按 <code>Win + H</code>，Mac 可用听写快捷键）。</p>
         </div>
         <span class="tag speaking">模考 ${st.speakingHistory.length} 次 · 打卡 ${st.days.length}/30 天</span>
       </div>
@@ -341,9 +341,11 @@ window.IeltsApp = window.IeltsApp || {};
               `).join('')}
             </div>
           ` : `
-            <div class="empty" style="margin-bottom:12px">
-              选择一个当季话题并点击「开始 Part 1→2→3 连续模考」。<br>
-              <small>技巧：答太短（&lt;22词）或缺乏理由时，考官会自动追问 Why / Example（Drilling），打破背稿习惯！</small>
+            <div style="padding:16px 18px;border:1px dashed var(--line-strong);border-radius:12px;background:var(--ground);margin-bottom:12px">
+              <div style="font-size:12px;font-weight:700;color:var(--sk-speaking-fg);margin-bottom:6px">📋 当前话题示例题卡预览（${esc(topic.title)}）</div>
+              <div style="font-family:var(--font-reading);font-size:14px;color:var(--ink);margin-bottom:6px"><strong>Part 1：</strong>${esc(topic.steps[0].q)}</div>
+              <div style="font-family:var(--font-reading);font-size:14px;color:var(--ink-2);margin-bottom:8px"><strong>Part 2 Cue Card：</strong>${esc(topic.steps[2].q)}</div>
+              <div style="font-size:12px;color:var(--ink-3)">💡 点击右上角「开始 Part 1→2→3 连续模考」进入对话。答太短（&lt;22词）或缺乏理由时，考官会自动追问 Why / Example，帮你打破背稿习惯！</div>
             </div>
           `}
 

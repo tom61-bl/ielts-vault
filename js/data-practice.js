@@ -1,4 +1,4 @@
-/* Built-in Reading (26 Qs), Listening (30 Qs), Writing Prompts (6), and Pre-seeded Vocab/Paraphrase Deck */
+/* Built-in Reading (4 Passages · 52 Qs), Listening (Full Parts 1–4 · 40 Qs), Writing Prompts (5), and Pre-seeded Vocab Deck */
 window.IeltsApp = window.IeltsApp || {};
 
 window.IeltsApp.READING_SETS = [
@@ -105,6 +105,110 @@ window.IeltsApp.READING_SETS = [
         ]
       }
     ]
+  },
+  {
+    id: 'r_set3',
+    title: 'Passage 03 · How Bioacoustic Sensors Are Transforming Wildlife Conservation',
+    level: 'Passage 2 难度 · 13 题',
+    minutes: 18,
+    tip: '高频环保科技题材：先划掉 T/F/NG 题干里的绝对词（always / completely），重点关注研究人员对声学数据的局限性评价。',
+    paragraphs: [
+      {id:'A', text:"For generations, field biologists relied on direct visual sightings and camera traps to track endangered species across rainforests, oceans, and alpine meadows. While effective for large mammals moving along predictable trails, visual surveys routinely miss elusive nocturnal creatures, tiny amphibians, and canopy-dwelling birds. In recent years, conservationists have turned instead to bioacoustics—the automated recording and analysis of natural soundscapes—using low-cost, weatherproof microphones strapped to tree trunks or suspended beneath buoys."},
+      {id:'B', text:"Modern solar-powered audio recorders can operate unattended for up to twelve months, gathering thousands of hours of forest noise without disturbing local wildlife. Because every bird species, frog call, and whale song possesses a distinctive acoustic fingerprint, analysts can estimate biodiversity simply by measuring the richness of overlapping frequencies. Importantly, soundscapes also betray human intrusion: the unmistakable buzz of an illegal chainsaw or the rumble of a poaching vehicle registers long before rangers reach the clearing."},
+      {id:'C', text:"The sheer volume of recordings once overwhelmed small research teams, who spent months manually listening to audio files through headphones. Today, machine-learning classifiers trained on verified wildlife libraries scan a year's worth of recordings in a single afternoon. In a landmark trial across Borneo, automated detection identified rare orangutan calls with over 90 per cent accuracy, allowing local patrols to map shifting nesting zones far faster than traditional foot transects ever could."},
+      {id:'D', text:"Nevertheless, bioacoustic monitoring is not a universal replacement for ecological fieldwork. Heavy tropical rainfall, howling winds, and swarms of cicadas frequently mask faint animal vocalizations, generating both missed detections and false alarms. Moreover, microphones reveal little about an animal's physical health, age structure, or exact population count—a single vocal male calling repeatedly across a valley can easily trick software into overestimating local abundance."},
+      {id:'E', text:"Consequently, leading ecologists advocate pairing acoustic networks with targeted ground surveys and community stewardship. In coastal Kenya, fishermen trained to interpret simplified mangrove sound dashboards help verify when juvenile fish stocks rebound after seasonal closures. By turning raw environmental noise into actionable local evidence, sound-based conservation shifts monitoring from a distant academic exercise into a shared responsibility."}
+    ],
+    groups: [
+      {
+        title: 'Questions 1–5 · Paragraph Information Matching',
+        instruction: 'Which paragraph (A–E) contains the following information?',
+        type: 'choice',
+        options: ['A','B','C','D','E'],
+        questions: [
+          {id:'r3_q1',num:1,stem:'An example of local residents collaborating with scientists to interpret acoustic monitoring results.',answer:['E'],exp:'E 段：coastal Kenya 渔民协助验证红树林鱼群恢复数据。'},
+          {id:'r3_q2',num:2,stem:'A reason why automated sound analysis may miscalculate the true number of animals in an area.',answer:['D'],exp:'D 段末句：一只反复鸣叫的雄性可能让软件高估种群数量。'},
+          {id:'r3_q3',num:3,stem:'How bioacoustic tools can alert authorities to unlawful human activities inside protected forests.',answer:['B'],exp:'B 段末句：非法电锯声和偷猎车辆轰鸣会被记录。'},
+          {id:'r3_q4',num:4,stem:'A limitation of traditional camera-based methods when observing certain types of animals.',answer:['A'],exp:'A 段第 2 句：视觉调查经常漏掉夜行动物、小型两栖类和树冠鸟类。'},
+          {id:'r3_q5',num:5,stem:'A speed comparison between manual audio review and modern AI-assisted screening.',answer:['C'],exp:'C 段：过去人工听数月 vs 现在机器学习一下午扫描一年录音。'}
+        ]
+      },
+      {
+        title: 'Questions 6–10 · TRUE / FALSE / NOT GIVEN',
+        instruction: 'Do the following statements agree with the information given in the passage?',
+        type: 'choice',
+        options: ['TRUE','FALSE','NOT GIVEN'],
+        questions: [
+          {id:'r3_q6',num:6,stem:'Solar-powered recorders can run continuously for a full year without needing human maintenance.',answer:['TRUE'],exp:'B 段首句：operate unattended for up to twelve months。'},
+          {id:'r3_q7',num:7,stem:'Machine-learning classifiers in Borneo achieved complete perfection in detecting orangutan calls.',answer:['FALSE'],exp:'C 段：over 90 per cent accuracy，并非完全完美（complete perfection）。'},
+          {id:'r3_q8',num:8,stem:'Bioacoustic sensors can accurately determine the exact age and health condition of each animal recorded.',answer:['FALSE'],exp:'D 段：microphones reveal little about an animal’s physical health, age structure...'},
+          {id:'r3_q9',num:9,stem:'Installing acoustic microphones in tropical forests is significantly cheaper than buying satellite imagery.',answer:['NOT GIVEN'],exp:'全文未对比声学设备与卫星图像的价格。'},
+          {id:'r3_q10',num:10,stem:'Heavy rain and insect noise can reduce the reliability of bioacoustic recordings.',answer:['TRUE'],exp:'D 段：rainfall, howling winds, and swarms of cicadas frequently mask faint animal vocalizations。'}
+        ]
+      },
+      {
+        title: 'Questions 11–13 · Summary Completion',
+        instruction: 'Choose NO MORE THAN TWO WORDS from the passage for each answer.',
+        type: 'input',
+        questions: [
+          {id:'r3_q11',num:11,stem:'Every species produces a unique ________ that helps analysts estimate biodiversity.',answer:['acoustic fingerprint'],exp:'B 段原词：acoustic fingerprint。'},
+          {id:'r3_q12',num:12,stem:'Traditional surveys on foot are referred to as ________ in the Borneo trial.',answer:['foot transects'],exp:'C 段末句原词：foot transects。'},
+          {id:'r3_q13',num:13,stem:'Ecologists recommend combining acoustic networks with ground checks and ________.',answer:['community stewardship'],exp:'E 段首句原词：community stewardship。'}
+        ]
+      }
+    ]
+  },
+  {
+    id: 'r_set4',
+    title: 'Passage 04 · The Hidden Economics of Repairing Everyday Electronics',
+    level: 'Passage 3 难度 · 13 题',
+    minutes: 18,
+    tip: '议论文难度：注意区分“制造商的说法”、“消费者行为”与“作者自己的立场”。',
+    paragraphs: [
+      {id:'A', text:"A decade ago, replacing a cracked smartphone screen or a failing laptop battery was a routine neighbourhood errand. Today, however, millions of consumers discard otherwise functional gadgets simply because fixing them costs nearly as much as buying a newer model. Economists note that this shift is not purely accidental: product design choices—such as gluing batteries directly to frames and using proprietary screws—have steadily pushed repair outside the reach of independent workshops."},
+      {id:'B', text:"Manufacturers defend sealed architectures by claiming they enable thinner profiles, improved water resistance, and better internal safety against electrical hazards. Yet 'Right to Repair' advocates argue that these same designs conveniently accelerate replacement cycles, boosting recurring hardware sales. Comparative teardowns by independent engineers suggest that water-resistant seals can in fact be engineered alongside modular, replaceable batteries, challenging the notion that durability and compactness are mutually exclusive."},
+      {id:'C', text:"The hidden cost extends well beyond household budgets. Electronic waste is now the fastest-growing municipal waste stream globally, containing precious metals such as cobalt, gold, and palladium alongside toxic lead and flame retardants. While recycling schemes recover some raw materials, smelting and chemical extraction consume significant energy and leave large fractions unrecovered. Extending the average lifespan of a laptop by just two years yields far greater carbon savings than recycling it efficiently at the end of a short life."},
+      {id:'D', text:"In response, lawmakers in the European Union and several North American states have begun enacting rules requiring companies to supply spare parts, diagnostic manuals, and standardized tools for up to seven years after a device leaves the market. Early assessments indicate a modest revival in local repair cafés and certified refurbishing businesses, though critics caution that legislation alone cannot alter consumer psychology shaped by aggressive seasonal marketing."},
+      {id:'E', text:"Ultimately, a durable repair culture hinges on making maintenance effortless rather than heroic. Simple repairability labels displayed at the point of purchase—similar to energy-efficiency stickers on refrigerators—empower shoppers to reward resilient engineering with their wallets. When consumers can immediately see which products are built to last, market incentives begin to align naturally with environmental restraint."}
+    ],
+    groups: [
+      {
+        title: 'Questions 1–5 · Paragraph Information Matching',
+        instruction: 'Which paragraph (A–E) contains the following information?',
+        type: 'choice',
+        options: ['A','B','C','D','E'],
+        questions: [
+          {id:'r4_q1',num:1,stem:'Environmental benefits of keeping a device in use longer compared with recycling it early.',answer:['C'],exp:'C 段末句：笔记本电脑多用两年的减碳收益远大于高效回收。'},
+          {id:'r4_q2',num:2,stem:'A retail labeling proposal modeled on an existing appliance rating system.',answer:['E'],exp:'E 段：similar to energy-efficiency stickers on refrigerators。'},
+          {id:'r4_q3',num:3,stem:'Physical design tactics that make independent servicing harder.',answer:['A'],exp:'A 段末句：gluing batteries 和 proprietary screws。'},
+          {id:'r4_q4',num:4,stem:'New government regulations obligating manufacturers to keep spare parts available.',answer:['D'],exp:'D 段：supply spare parts, diagnostic manuals, and standardized tools for up to seven years。'},
+          {id:'r4_q5',num:5,stem:'Technical evidence questioning whether waterproof devices must sacrifice repairability.',answer:['B'],exp:'B 段末句：independent engineers 拆解证明防水密封可以和模块化电池共存。'}
+        ]
+      },
+      {
+        title: 'Questions 6–10 · YES / NO / NOT GIVEN',
+        instruction: 'Do the following statements agree with the claims of the writer?',
+        type: 'choice',
+        options: ['YES','NO','NOT GIVEN'],
+        questions: [
+          {id:'r4_q6',num:6,stem:'Gluing batteries inside devices only serves safety purposes and has no commercial effect.',answer:['NO'],exp:'B 段：advocates argue designs accelerate replacement cycles，反驳“只出于安全目的”。'},
+          {id:'r4_q7',num:7,stem:'Recycling electronic waste recovers 100 per cent of the valuable metals inside discarded devices.',answer:['NO'],exp:'C 段：leave large fractions unrecovered（仍有大部分未能回收）。'},
+          {id:'r4_q8',num:8,stem:'Repair legislation by itself is guaranteed to change how consumers shop for new electronics.',answer:['NO'],exp:'D 段末句：legislation alone cannot alter consumer psychology...'},
+          {id:'r4_q9',num:9,stem:'Younger shoppers care more about repairability labels than older buyers do.',answer:['NOT GIVEN'],exp:'E 段未比较不同年龄段消费者的关注度。'},
+          {id:'r4_q10',num:10,stem:'Visible repairability ratings at stores can help shift market rewards toward longer-lasting products.',answer:['YES'],exp:'E 段末句：让市场激励自然与环保克制对齐。'}
+        ]
+      },
+      {
+        title: 'Questions 11–13 · Multiple Choice',
+        instruction: 'Choose the correct letter, A, B, C, or D.',
+        type: 'mcq',
+        questions: [
+          {id:'r4_q11',num:11,stem:'Why do independent engineers criticize the argument that sealed designs are unavoidable?',options:['A. Users dislike thin devices','B. Water resistance can coexist with replaceable modular batteries','C. Screws are cheaper than glue','D. Refurbishers ban waterproof phones'],answer:['B'],exp:'B 段末句原意。'},
+          {id:'r4_q12',num:12,stem:'What does Paragraph C suggest about recycling vs. lifespan extension?',options:['A. Recycling is always greener than repair','B. Electronic waste contains no hazardous substances','C. Using a laptop two years longer saves more carbon than recycling it','D. Smelting uses almost no electricity'],answer:['C'],exp:'C 段末句原意。'},
+          {id:'r4_q13',num:13,stem:'What is the writer’s main message in Paragraph E?',options:['A. Shoppers should repair circuit boards themselves','B. Clear repairability labels make choosing durable products straightforward','C. Governments should ban seasonal advertising','D. Refrigerators waste too much energy'],answer:['B'],exp:'E 段中心句：让维护变得轻松而不是英雄主义，靠清晰的维修性标签。'}
+        ]
+      }
+    ]
   }
 ];
 
@@ -138,6 +242,32 @@ window.IeltsApp.LISTENING_SETS = [
       {id:'l1_q8',num:8,type:'input',stem:'Induction Date: Thursday, ________ October',answer:['14','14th'],exp:'Thursday, 14th October。'},
       {id:'l1_q9',num:9,type:'input',stem:'Equipment Needed: Must bring own ________ and water bottle',answer:['towel'],exp:'bring your own towel。'},
       {id:'l1_q10',num:10,type:'input',stem:'How Heard About Us: Recommended by a ________',answer:['colleague'],exp:'高频易错拼写：colleague（注意 -ea- 与 -ue）。'}
+    ]
+  },
+  {
+    id: 'l_part2',
+    title: 'Part 2 · Harbourview Botanical Garden Visitor Guide (10 题选择/匹配)',
+    instruction: '单人导览独白题：先扫选项关键词，留意方位转折（just past / on your left / opposite）与设施改建陷阱！',
+    transcript: [
+      "Guide: Welcome everyone to Harbourview Botanical Garden! Before you head off to explore, let me run through a few practical details and today's highlights.",
+      "Firstly, about entry and opening hours. Normally the glasshouses open at nine o'clock, though during winter maintenance this week they don't open until half past nine. The main café closes at five, and the garden gates lock promptly at six.",
+      "If you're looking for a guided walk, our morning tour focusing on medicinal herbs starts at ten fifteen from the courtyard fountain. Please note that the afternoon photography walk has been cancelled today due to high winds—sorry about that!",
+      "For families with young children, there is a free activity trail booklet available at the visitor desk, not the gift shop. Also, dogs are welcome on the outer lakeside path, provided they stay on a lead at all times, though they are not allowed inside the glasshouses or the café.",
+      "Now let me help you locate five key areas from the Main Gate. Walk straight north past the ticket office and turn left into the Walled Rose Garden—it's right beside the West Pavilion. Directly opposite the Rose Garden across the central lawn is the Orchid Glasshouse, our tallest structure.",
+      "Continue past the glasshouse along the gravel path and you'll reach the Japanese Tea Pavilion overlooking the pond—that's the quietest spot for lunch. On the eastern edge behind the pond sits the Plant Nursery, where our gardeners propagate rare ferns; it's open to visitors on weekends only.",
+      "Finally, if you want to buy seeds or gardening books on your way out, head back toward the Main Gate and step into the Courtyard Shop, tucked just behind the old clock tower."
+    ],
+    questions: [
+      {id:'l2_q11',num:11,type:'mcq',stem:'What time do the glasshouses open during this week’s winter maintenance?',options:['A. 9:00 am','B. 9:30 am','C. 10:15 am'],answer:['B'],exp:'改口/例外时间：normally 9:00，this week don’t open until 9:30。'},
+      {id:'l2_q12',num:12,type:'mcq',stem:'What is the topic of the morning guided walk starting at 10:15?',options:['A. Rare tropical ferns','B. Medicinal herbs','C. Garden photography'],answer:['B'],exp:'morning tour focusing on medicinal herbs；摄影散步下午已取消。'},
+      {id:'l2_q13',num:13,type:'mcq',stem:'Where can families pick up the free children’s activity booklet?',options:['A. Gift shop','B. Courtyard café','C. Visitor desk'],answer:['C'],exp:'visitor desk, not the gift shop。'},
+      {id:'l2_q14',num:14,type:'mcq',stem:'What is the rule regarding dogs inside the botanical garden?',options:['A. Completely banned everywhere','B. Allowed on the outer lakeside path on a lead','C. Allowed inside the café only'],answer:['B'],exp:'outer lakeside path on a lead，禁止进温室和咖啡馆。'},
+      {id:'l2_q15',num:15,type:'mcq',stem:'When is the Plant Nursery open to visitors?',options:['A. Every weekday','B. Weekends only','C. Daily from 9:30 to 5:00'],answer:['B'],exp:'open to visitors on weekends only。'},
+      {id:'l2_q16',num:16,type:'choice',options:['A. Beside West Pavilion','B. Opposite Rose Garden','C. Overlooking the pond','D. Behind the pond (east)','E. Behind old clock tower'],stem:'Location of: Walled Rose Garden',answer:['A'],exp:'right beside the West Pavilion → A。'},
+      {id:'l2_q17',num:17,type:'choice',options:['A. Beside West Pavilion','B. Opposite Rose Garden','C. Overlooking the pond','D. Behind the pond (east)','E. Behind old clock tower'],stem:'Location of: Orchid Glasshouse',answer:['B'],exp:'Directly opposite the Rose Garden → B。'},
+      {id:'l2_q18',num:18,type:'choice',options:['A. Beside West Pavilion','B. Opposite Rose Garden','C. Overlooking the pond','D. Behind the pond (east)','E. Behind old clock tower'],stem:'Location of: Japanese Tea Pavilion',answer:['C'],exp:'overlooking the pond → C。'},
+      {id:'l2_q19',num:19,type:'choice',options:['A. Beside West Pavilion','B. Opposite Rose Garden','C. Overlooking the pond','D. Behind the pond (east)','E. Behind old clock tower'],stem:'Location of: Plant Nursery',answer:['D'],exp:'eastern edge behind the pond → D。'},
+      {id:'l2_q20',num:20,type:'choice',options:['A. Beside West Pavilion','B. Opposite Rose Garden','C. Overlooking the pond','D. Behind the pond (east)','E. Behind old clock tower'],stem:'Location of: Courtyard Shop',answer:['E'],exp:'tucked just behind the old clock tower → E。'}
     ]
   },
   {
