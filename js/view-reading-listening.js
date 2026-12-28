@@ -128,10 +128,12 @@ window.IeltsApp = window.IeltsApp || {};
 
   function updateReadingDots(set){
     const allQs = set.groups.flatMap(g => g.questions);
+    let answered = 0;
     allQs.forEach(q => {
       const dot = document.querySelector(`.bv-qdot[data-jump-q="${q.id}"]`);
-      if(!dot) return;
       const ua = (rState.answers[q.id] || '').trim();
+      if(ua) answered++;
+      if(!dot) return;
       dot.className = 'bv-qdot';
       if(rState.submitted){
         const ok = q.answer.some(a => a.toLowerCase() === ua.toLowerCase());
@@ -140,6 +142,8 @@ window.IeltsApp = window.IeltsApp || {};
         dot.classList.add('done');
       }
     });
+    const cntEl = document.getElementById('rAnsweredCnt');
+    if(cntEl) cntEl.textContent = `${answered}/${allQs.length}`;
   }
 
   function renderReading(){
@@ -271,8 +275,9 @@ window.IeltsApp = window.IeltsApp || {};
 
     // Mount BurningVocab-style fixed bottom dock
     const dock = mountDock(`
-      <div style="display:flex;align-items:center;gap:10px">
+      <div style="display:flex;align-items:center;gap:8px">
         <span class="exam-timer" id="rTimerDisp" style="font-size:14px">${fmtTime(rState.timerSec)}</span>
+        <span class="tag" id="rAnsweredCnt" title="已作答题数">0/${allQs.length}</span>
       </div>
       <div class="bv-qdots">
         ${allQs.map(q => `<button class="bv-qdot" data-jump-q="${q.id}" title="跳到第 ${q.num} 题">${q.num}</button>`).join('')}
@@ -307,7 +312,12 @@ window.IeltsApp = window.IeltsApp || {};
 
     dock.querySelectorAll('[data-jump-q]').forEach(d => d.addEventListener('click', () => {
       const card = document.getElementById('qcard_' + d.dataset.jumpQ);
-      if(card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      if(card){
+        card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        card.classList.remove('flash-focus');
+        void card.offsetWidth;
+        card.classList.add('flash-focus');
+      }
     }));
     document.getElementById('btnDockRetryR')?.addEventListener('click', () => {
       rState.answers = {}; rState.submitted = false; rState.timerSec = set.minutes * 60;
@@ -330,10 +340,18 @@ window.IeltsApp = window.IeltsApp || {};
       App.toast(`查答案完成：${score} / ${allQs.length}，错题已自动入库`);
     });
 
-    root.querySelectorAll('[data-rinput]').forEach(inp => {
+    const rInputs = Array.from(root.querySelectorAll('[data-rinput]'));
+    rInputs.forEach((inp, idx) => {
       inp.addEventListener('input', e => {
         rState.answers[inp.dataset.rinput] = e.target.value;
         updateReadingDots(set);
+      });
+      inp.addEventListener('keydown', e => {
+        if(e.key === 'Enter' && rInputs[idx + 1]){
+          e.preventDefault();
+          rInputs[idx + 1].focus();
+          rInputs[idx + 1].scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
       });
     });
     root.querySelectorAll('[data-ropt]').forEach(btn => {
@@ -345,8 +363,15 @@ window.IeltsApp = window.IeltsApp || {};
       });
     });
 
-    App.onHighlightCreated = markEl => hlUndoStack.push(markEl);
-    App.attachSelectionPopover(document.getElementById('readingPassagePane'));
+    const passagePane = document.getElementById('readingPassagePane');
+    passagePane.addEventListener('click', e => {
+      const m = e.target.closest('mark.user-hl');
+      if(m && !window.getSelection().toString().trim()){
+        m.replaceWith(document.createTextNode(m.textContent));
+      }
+    });
+    App.onHighlightCreated = markEl => { markEl.title = '点击可取消高亮'; hlUndoStack.push(markEl); };
+    App.attachSelectionPopover(passagePane);
   }
 
   /* ==================== LISTENING VIEW ==================== */
@@ -390,7 +415,9 @@ window.IeltsApp = window.IeltsApp || {};
 
   function updateTranscriptHighlight(total){
     document.querySelectorAll('.t-line').forEach(el => {
-      el.classList.toggle('speaking', Number(el.dataset.lidx) === lState.speakingIdx);
+      const isActive = Number(el.dataset.lidx) === lState.speakingIdx;
+      el.classList.toggle('speaking', isActive);
+      if(isActive) el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     });
     const prog = document.getElementById('bvListenFill');
     const lbl = document.getElementById('bvListenProgress');
@@ -517,16 +544,25 @@ window.IeltsApp = window.IeltsApp || {};
       </div>
     `;
 
+    const updateListenCount = () => {
+      const cnt = set.questions.filter(q => (lState.answers[q.id] || '').trim()).length;
+      const el = document.getElementById('lAnsweredCnt');
+      if(el) el.textContent = `${cnt}/${set.questions.length}`;
+    };
+
     // Mount BurningVocab-style bottom audio dock
     mountDock(`
-      <div style="display:flex;align-items:center;gap:10px">
-        <button class="bv-play-btn" id="bvListenPlayBtn" title="播放/暂停听力">${lState.isPlaying ? '⏸' : '▶'}</button>
-        <span style="font-family:var(--font-mono);font-size:12px;color:var(--ink-2);min-width:52px" id="bvListenProgress">${lState.speakingIdx>=0 ? (lState.speakingIdx+1)+'/'+set.transcript.length+'句' : '0/'+set.transcript.length+'句'}</span>
+      <div style="display:flex;align-items:center;gap:6px">
+        <button class="bv-step-btn" id="bvListenPrev" title="上一句 (←)">⏮</button>
+        <button class="bv-play-btn" id="bvListenPlayBtn" title="播放/暂停听力 (空格)">${lState.isPlaying ? '⏸' : '▶'}</button>
+        <button class="bv-step-btn" id="bvListenNext" title="下一句 (→)">⏭</button>
+        <span style="font-family:var(--font-mono);font-size:12px;color:var(--ink-2);min-width:50px;margin-left:4px" id="bvListenProgress">${lState.speakingIdx>=0 ? (lState.speakingIdx+1)+'/'+set.transcript.length+'句' : '0/'+set.transcript.length+'句'}</span>
       </div>
       <div class="bv-progress-wrap">
-        <div class="bv-progress-track"><div class="bv-progress-fill" id="bvListenFill" style="width:${lState.speakingIdx>=0 ? Math.round((lState.speakingIdx+1)/set.transcript.length*100) : 0}%"></div></div>
+        <div class="bv-progress-track" id="bvListenTrack" title="点击进度条任意位置跳转精听"><div class="bv-progress-fill" id="bvListenFill" style="width:${lState.speakingIdx>=0 ? Math.round((lState.speakingIdx+1)/set.transcript.length*100) : 0}%"></div></div>
       </div>
       <div style="display:flex;align-items:center;gap:8px">
+        <span class="tag" id="lAnsweredCnt" title="已填写题数">0/${set.questions.length}</span>
         <button class="btn sm" id="bvRateCycle" title="点击切换倍速">${lState.rate}x</button>
         <button class="btn sm ${lState.showScript?'accent':''}" id="bvScriptToggle">听力原文</button>
         ${lState.submitted
@@ -534,12 +570,27 @@ window.IeltsApp = window.IeltsApp || {};
           : `<button class="btn amber" id="bvListenCheck" style="height:36px">查答案</button>`}
       </div>
     `);
+    updateListenCount();
 
     document.getElementById('btnExitL').addEventListener('click', () => { stopSpeech(); setDockActive(false); lState.activeSetId = null; renderListening(); });
     document.getElementById('bvListenPlayBtn').addEventListener('click', () => {
       if(lState.isPlaying) stopSpeech();
       else speakTranscriptFrom(set.transcript, Math.max(0, lState.speakingIdx));
       document.getElementById('bvListenPlayBtn').textContent = lState.isPlaying ? '⏸' : '▶';
+    });
+    document.getElementById('bvListenPrev').addEventListener('click', () => {
+      const target = Math.max(0, (lState.speakingIdx <= 0 ? 0 : lState.speakingIdx - 1));
+      speakTranscriptFrom(set.transcript, target);
+    });
+    document.getElementById('bvListenNext').addEventListener('click', () => {
+      const target = Math.min(set.transcript.length - 1, Math.max(0, lState.speakingIdx + 1));
+      speakTranscriptFrom(set.transcript, target);
+    });
+    document.getElementById('bvListenTrack').addEventListener('click', e => {
+      const rect = e.currentTarget.getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      const idx = Math.min(set.transcript.length - 1, Math.floor(ratio * set.transcript.length));
+      speakTranscriptFrom(set.transcript, idx);
     });
     document.getElementById('bvRateCycle').addEventListener('click', () => {
       const rates = [0.75, 1.0, 1.25, 1.5];
@@ -574,14 +625,26 @@ window.IeltsApp = window.IeltsApp || {};
       App.toast(`听力得分：${score} / ${set.questions.length}，已自动展开原文方便精听`);
     });
 
-    root.querySelectorAll('[data-linput]').forEach(inp => {
-      inp.addEventListener('input', e => { lState.answers[inp.dataset.linput] = e.target.value; });
+    const lInputs = Array.from(root.querySelectorAll('[data-linput]'));
+    lInputs.forEach((inp, idx) => {
+      inp.addEventListener('input', e => {
+        lState.answers[inp.dataset.linput] = e.target.value;
+        updateListenCount();
+      });
+      inp.addEventListener('keydown', e => {
+        if(e.key === 'Enter' && lInputs[idx + 1]){
+          e.preventDefault();
+          lInputs[idx + 1].focus();
+          lInputs[idx + 1].scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      });
     });
     root.querySelectorAll('[data-lopt]').forEach(btn => {
       btn.addEventListener('click', () => {
         if(lState.submitted) return;
         lState.answers[btn.dataset.lopt] = btn.dataset.val;
         btn.closest('.q-options').querySelectorAll('.q-opt').forEach(b => b.classList.toggle('selected', b === btn));
+        updateListenCount();
       });
     });
     root.querySelectorAll('.t-line').forEach(el => {
@@ -590,6 +653,31 @@ window.IeltsApp = window.IeltsApp || {};
     const sp = document.getElementById('listeningScriptPane');
     if(sp) App.attachSelectionPopover(sp);
   }
+
+  // Global keyboard shortcuts when inside Reading / Listening exam
+  document.addEventListener('keydown', e => {
+    const tag = (e.target && e.target.tagName) || '';
+    if(tag === 'INPUT' || tag === 'TEXTAREA') return;
+    if(lState.activeSetId && document.getElementById('view-listening')?.classList.contains('active')){
+      const set = App.LISTENING_SETS.find(x => x.id === lState.activeSetId);
+      if(!set) return;
+      if(e.code === 'Space'){
+        e.preventDefault();
+        document.getElementById('bvListenPlayBtn')?.click();
+      }else if(e.key === 'ArrowLeft'){
+        e.preventDefault();
+        document.getElementById('bvListenPrev')?.click();
+      }else if(e.key === 'ArrowRight'){
+        e.preventDefault();
+        document.getElementById('bvListenNext')?.click();
+      }
+    }else if(rState.activeSetId && document.getElementById('view-reading')?.classList.contains('active')){
+      if((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z'){
+        e.preventDefault();
+        document.getElementById('btnHlUndo')?.click();
+      }
+    }
+  });
 
   App.renderReading = renderReading;
   App.renderListening = renderListening;

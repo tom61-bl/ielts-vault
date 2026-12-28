@@ -494,6 +494,12 @@ mark.user-hl.underline{background:transparent;border-bottom:2px solid var(--cta-
   display:grid;place-items:center;font-size:14px;flex-shrink:0;transition:transform .12s;
 }
 .bv-play-btn:hover{transform:scale(1.06)}
+.bv-step-btn{
+  width:28px;height:28px;border-radius:99px;border:1px solid var(--line-strong);
+  background:var(--ground);color:var(--ink-2);display:grid;place-items:center;
+  font-size:11px;flex-shrink:0;transition:all .12s;
+}
+.bv-step-btn:hover{border-color:var(--ink);color:var(--ink);background:var(--surface-2)}
 .bv-qdots{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;max-width:44vw;padding:2px 0}
 .bv-qdots::-webkit-scrollbar{display:none}
 .bv-qdot{
@@ -505,8 +511,10 @@ mark.user-hl.underline{background:transparent;border-bottom:2px solid var(--cta-
 .bv-qdot.ok{background:var(--accent);border-color:var(--accent);color:#fff}
 .bv-qdot.bad{background:var(--danger);border-color:var(--danger);color:#fff}
 .bv-progress-wrap{flex:1;display:flex;align-items:center;gap:8px;min-width:120px}
-.bv-progress-track{flex:1;height:5px;border-radius:99px;background:var(--surface-3);overflow:hidden;cursor:pointer}
+.bv-progress-track{flex:1;height:7px;border-radius:99px;background:var(--surface-3);overflow:hidden;cursor:pointer;position:relative}
 .bv-progress-fill{height:100%;background:var(--cta-amber);border-radius:99px;transition:width .25s ease}
+@keyframes qFlash{0%{box-shadow:0 0 0 3px var(--cta-amber)}100%{box-shadow:0 0 0 0 transparent}}
+.q-item.flash-focus{animation:qFlash .85s ease-out}
 .has-bv-dock .bv-bottom-dock{padding-left:130px}
 .has-bv-dock .vocab-fab{
   left:14px;bottom:11px;height:36px;padding:0 12px;font-size:12.5px;z-index:95;box-shadow:none;
