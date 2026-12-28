@@ -54,6 +54,7 @@ export default {
         platform: 'cloudflare-workers',
         features: {
           supabase: !!(env.SUPABASE_URL && env.SUPABASE_KEY),
+          workersAI: !!env.AI,
           deepseek: !!env.DEEPSEEK_API_KEY,
           azure: !!(env.AZURE_SPEECH_KEY && env.AZURE_SPEECH_REGION),
           passcodeRequired: !!env.STUDIO_PASSCODE
@@ -107,35 +108,64 @@ export default {
         return jsonRes(data);
       }
 
-      // 4. Azure Neural TTS (Real British Examiner Voice: en-GB-SoniaNeural)
+      // 4. Neural TTS (Azure en-GB-SoniaNeural first -> FREE Cloudflare Workers AI Deepgram Aura-1 fallback)
       if (url.pathname === '/api/tts' && request.method === 'POST') {
-        const azKey = (env.AZURE_SPEECH_KEY || request.headers.get('X-Azure-Key') || '').trim();
-        const azRegion = (env.AZURE_SPEECH_REGION || request.headers.get('X-Azure-Region') || '').trim();
-        if (!azKey || !azRegion) {
-          return jsonRes({ fallback: 'browser_tts', reason: 'AZURE_NOT_CONFIGURED' }, 200);
-        }
         const { text, voice = 'en-GB-SoniaNeural', rate = '0%' } = await request.json();
         if (!text) return jsonRes({ error: 'Missing text' }, 400);
 
-        const ssml = `<speak version='1.0' xml:lang='en-GB'><voice name='${escapeXml(voice)}'><prosody rate='${escapeXml(rate)}'>${escapeXml(text)}</prosody></voice></speak>`;
-        const ttsRes = await fetch(`https://${azRegion}.tts.speech.microsoft.com/cognitiveservices/v1`, {
-          method: 'POST',
-          headers: {
-            'Ocp-Apim-Subscription-Key': azKey,
-            'Content-Type': 'application/ssml+xml',
-            'X-Microsoft-OutputFormat': 'audio-24khz-48kbitrate-mono-mp3',
-            'User-Agent': 'IELTS-Studio-Worker'
-          },
-          body: ssml
-        });
-        if (!ttsRes.ok) {
-          const err = await ttsRes.text();
-          return jsonRes({ error: `Azure TTS error (${ttsRes.status})`, detail: err.slice(0, 200) }, ttsRes.status);
+        const azKey = (env.AZURE_SPEECH_KEY || request.headers.get('X-Azure-Key') || '').trim();
+        const azRegion = (env.AZURE_SPEECH_REGION || request.headers.get('X-Azure-Region') || '').trim();
+        if (azKey && azRegion) {
+          const ssml = `<speak version='1.0' xml:lang='en-GB'><voice name='${escapeXml(voice)}'><prosody rate='${escapeXml(rate)}'>${escapeXml(text)}</prosody></voice></speak>`;
+          const ttsRes = await fetch(`https://${azRegion}.tts.speech.microsoft.com/cognitiveservices/v1`, {
+            method: 'POST',
+            headers: {
+              'Ocp-Apim-Subscription-Key': azKey,
+              'Content-Type': 'application/ssml+xml',
+              'X-Microsoft-OutputFormat': 'audio-24khz-48kbitrate-mono-mp3',
+              'User-Agent': 'IELTS-Studio-Worker'
+            },
+            body: ssml
+          });
+          if (ttsRes.ok) {
+            return new Response(ttsRes.body, {
+              status: 200,
+              headers: { 'Content-Type': 'audio/mpeg', 'X-TTS-Provider': 'azure', 'Cache-Control': 'public, max-age=3600', ...CORS_HEADERS }
+            });
+          }
         }
-        return new Response(ttsRes.body, {
-          status: 200,
-          headers: { 'Content-Type': 'audio/mpeg', 'Cache-Control': 'public, max-age=3600', ...CORS_HEADERS }
-        });
+
+        if (env.AI) {
+          try {
+            const aiRes = await env.AI.run('@cf/deepgram/aura-1', { text: String(text).slice(0, 1200) }, { returnRawResponse: true });
+            const ct = aiRes.headers.get('content-type') || 'audio/mpeg';
+            return new Response(aiRes.body, {
+              status: 200,
+              headers: { 'Content-Type': ct, 'X-TTS-Provider': 'workers-ai-aura-1', 'Cache-Control': 'public, max-age=3600', ...CORS_HEADERS }
+            });
+          } catch (e) {
+            return jsonRes({ fallback: 'browser_tts', reason: e.message }, 200);
+          }
+        }
+
+        return jsonRes({ fallback: 'browser_tts', reason: 'NO_TTS_PROVIDER' }, 200);
+      }
+
+      // 4b. FREE Speech-to-Text via Cloudflare Workers AI (@cf/openai/whisper-large-v3-turbo)
+      if (url.pathname === '/api/transcribe' && request.method === 'POST') {
+        if (!env.AI) return jsonRes({ error: 'Workers AI 未绑定' }, 503);
+        const wavBytes = new Uint8Array(await request.arrayBuffer());
+        if (!wavBytes || wavBytes.byteLength < 1000) return jsonRes({ error: '录音过短，请至少说 1 秒英文' }, 400);
+        // Chunked base64 encode to avoid call-stack limits
+        let bin = '';
+        const chunk = 0x8000;
+        for (let i = 0; i < wavBytes.length; i += chunk) {
+          bin += String.fromCharCode.apply(null, wavBytes.subarray(i, i + chunk));
+        }
+        const b64 = btoa(bin);
+        const out = await env.AI.run('@cf/openai/whisper-large-v3-turbo', { audio: b64, language: 'en' });
+        const transcript = (out && out.text) ? String(out.text).trim() : '';
+        return jsonRes({ provider: 'workers-ai-whisper-large-v3-turbo', transcript, wordCount: transcript.split(/\s+/).filter(Boolean).length });
       }
 
       // 5. Azure Speech Pronunciation Assessment (16kHz PCM WAV -> Phoneme Accuracy, Fluency, Prosody)

@@ -6,6 +6,9 @@
     "directory": "./public",
     "binding": "ASSETS"
   },
+  "ai": {
+    "binding": "AI"
+  },
   "vars": {
     "SUPABASE_URL": "https://kaldblgczicxjamumemx.supabase.co",
     "SUPABASE_KEY": "sb_publishable_WKW5WOvpZ_SK31P7D89ckg_pEb8rTBu"

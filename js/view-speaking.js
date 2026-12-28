@@ -322,7 +322,7 @@ window.IeltsApp = window.IeltsApp || {};
             ${renderPronunciationCard(sState.lastPron, sState.lastAudioUrl)}
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px">
               <div style="display:flex;gap:8px;flex-wrap:wrap">
-                <button class="btn sm ${sState.wavRecording?'danger':'amber'}" id="btnWavPron">${sState.wavRecording ? '⏹ 停止录音并评分' : '🔴 录音并评发音/流利度 (Azure)'}</button>
+                <button class="btn sm ${sState.wavRecording?'danger':'amber'}" id="btnWavPron">${sState.wavRecording ? '⏹ 停止录音并转写/评分' : '🔴 录音（免费云端 Whisper / Azure 评分）'}</button>
                 <button class="btn sm ${sState.recognizing?'accent':''}" id="btnVoiceRecog">${sState.recognizing ? '⏹ 停止' : '🎙️ 浏览器语音'}</button>
                 <button class="btn sm" id="btnReplayQ">🔊 真人考官重读</button>
               </div>
@@ -368,13 +368,18 @@ window.IeltsApp = window.IeltsApp || {};
             if(sState.lastAudioUrl) URL.revokeObjectURL(sState.lastAudioUrl);
             sState.lastAudioUrl = URL.createObjectURL(wavBlob);
             try{
-              const pron = await App.Cloud.assessPronunciation(wavBlob, '');
-              sState.lastPron = pron;
-              if(pron.transcript) sState.inputDraft = pron.transcript;
-              App.toast(`✅ 发音评估完成：准确度 ${pron.accuracy} · 流利度 ${pron.fluency} · 语调 ${pron.prosody}`);
+              const res = await App.Cloud.assessPronunciation(wavBlob, '');
+              if(res.mode === 'azure'){
+                sState.lastPron = res;
+                if(res.transcript) sState.inputDraft = res.transcript;
+                App.toast(`✅ Azure 发音评估完成：准确度 ${res.accuracy} · 流利度 ${res.fluency} · 语调 ${res.prosody}`);
+              }else{
+                sState.lastPron = null;
+                if(res.transcript) sState.inputDraft = res.transcript;
+                App.toast(`✅ 免费云端 Whisper 转写完成（${res.wordCount || 0} 词），点右侧提交给考官/DeepSeek！`);
+              }
             }catch(err){
               App.toast(err.message);
-              if(String(err.message).includes('AZURE')) App.openApiModal();
             }
           }
           renderSpeaking();

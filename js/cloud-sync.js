@@ -86,7 +86,7 @@ window.IeltsApp = window.IeltsApp || {};
       }, 2200);
     },
     async speakExaminerReal(text, voice = 'en-GB-SoniaNeural'){
-      if(health.ok && (health.features?.azure || this.getAzureKey())){
+      if(health.ok && (health.features?.azure || health.features?.workersAI || this.getAzureKey())){
         try{
           const res = await fetch('/api/tts', {
             method: 'POST',
@@ -99,7 +99,7 @@ window.IeltsApp = window.IeltsApp || {};
             const audio = new Audio(url);
             audio.onended = () => URL.revokeObjectURL(url);
             await audio.play();
-            return 'azure';
+            return res.headers.get('X-TTS-Provider') || 'cloud';
           }
         }catch(e){}
       }
@@ -116,19 +116,38 @@ window.IeltsApp = window.IeltsApp || {};
       }
       return 'browser';
     },
-    async assessPronunciation(wavBlob, referenceText = ''){
-      if(!health.ok) throw new Error('当前非 Cloudflare 云端环境，无法调用发音评估接口');
-      const res = await fetch('/api/pronunciation', {
+    async transcribeFree(wavBlob){
+      if(!health.ok) throw new Error('当前非 Cloudflare 云端环境');
+      const res = await fetch('/api/transcribe', {
         method: 'POST',
-        headers: this.headers({
-          'Content-Type': 'audio/wav',
-          'X-Reference-Text': encodeURIComponent(referenceText || '')
-        }),
+        headers: this.headers({ 'Content-Type': 'audio/wav' }),
         body: wavBlob
       });
       const data = await res.json();
-      if(!res.ok) throw new Error(data.message || data.error || '发音评估失败');
+      if(!res.ok) throw new Error(data.message || data.error || '免费云端转写失败');
       return data;
+    },
+    async assessPronunciation(wavBlob, referenceText = ''){
+      if(!health.ok) throw new Error('当前非 Cloudflare 云端环境，无法调用发音评估接口');
+      // If Azure is configured, get phoneme-level pronunciation + fluency + prosody
+      if(health.features?.azure || this.getAzureKey()){
+        const res = await fetch('/api/pronunciation', {
+          method: 'POST',
+          headers: this.headers({
+            'Content-Type': 'audio/wav',
+            'X-Reference-Text': encodeURIComponent(referenceText || '')
+          }),
+          body: wavBlob
+        });
+        const data = await res.json();
+        if(res.ok) return { mode: 'azure', ...data };
+      }
+      // Otherwise seamlessly use FREE Cloudflare Workers AI Whisper Large V3 Turbo!
+      if(health.features?.workersAI){
+        const stt = await this.transcribeFree(wavBlob);
+        return { mode: 'workers-ai', transcript: stt.transcript, wordCount: stt.wordCount, provider: stt.provider };
+      }
+      throw new Error('未检测到可用的语音识别服务，请配置 Azure Key 或开启 Workers AI');
     }
   };
 
