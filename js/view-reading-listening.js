@@ -1,16 +1,42 @@
-/* Views: Reading (BurningVocab Paper Preview + Split-Pane + Highlighter/Vocab) & Listening (3-Pass TTS/MP3) + Per-Skill History & 3-Color Mistakes */
+/* BurningVocab-Grade Silky Reading & Listening Experience:
+   - Fixed 58px bottom dock (Play/Pause, Progress bar, Speed cycle, Transcript toggle, Instant Check Answer, Question jump dots)
+   - Multi-color highlighter (Yellow / Green / Blue / Red / Underline) + Undo + Reading Zoom (- / 100% / +)
+   - Zero-scroll-hunt inline ergonomics + smooth selection-to-vocab popover
+*/
 window.IeltsApp = window.IeltsApp || {};
 
 (function(App){
   const esc = s => App.esc(s);
 
-  const rState = { tab: 'papers', activeSetId: null, answers: {}, submitted: false, timerSec: 0, timerId: null };
-  const lState = { tab: 'papers', activeSetId: null, answers: {}, submitted: false, showScript: false, rate: 1.0, speakingIdx: -1, audioUrl: null };
+  const rState = { tab: 'papers', activeSetId: null, answers: {}, submitted: false, timerSec: 0, timerId: null, zoom: 100, hlColor: 'yellow' };
+  const lState = { tab: 'papers', activeSetId: null, answers: {}, submitted: false, showScript: false, rate: 1.0, speakingIdx: -1, isPlaying: false, audioUrl: null };
+  let hlUndoStack = [];
 
   function fmtTime(sec){
     const m = String(Math.floor(sec / 60)).padStart(2, '0');
     const s = String(sec % 60).padStart(2, '0');
     return `${m}:${s}`;
+  }
+
+  function setDockActive(on){
+    document.body.classList.toggle('has-bv-dock', !!on);
+    if(!on){
+      const old = document.getElementById('bvBottomDock');
+      if(old) old.remove();
+    }
+  }
+
+  function mountDock(html){
+    setDockActive(true);
+    let dock = document.getElementById('bvBottomDock');
+    if(!dock){
+      dock = document.createElement('div');
+      dock.id = 'bvBottomDock';
+      dock.className = 'bv-bottom-dock';
+      document.body.appendChild(dock);
+    }
+    dock.innerHTML = html;
+    return dock;
   }
 
   function renderSkillMistakes(skill){
@@ -22,23 +48,19 @@ window.IeltsApp = window.IeltsApp || {};
       {k:'blue', lbl:'🔵 陷阱/改口'},
       {k:'green', lbl:'🟢 同义替换'}
     ];
-
     return `
       <div class="sec-head" style="margin-top:6px">
         <h2>本科刷题历史记录（${atts.length} 次）</h2>
       </div>
-      ${atts.length ? atts.slice(0, 10).map(a => `
+      ${atts.length ? atts.slice(0, 12).map(a => `
         <div class="hist-row">
           <div>
             <strong>${esc(a.title)}</strong>
             <div style="font-size:12px;color:var(--ink-3)">${new Date(a.date).toLocaleString()}</div>
           </div>
-          <div style="display:flex;align-items:center;gap:10px">
-            <span class="tag ${a.score/a.total >= 0.75 ? 'green' : 'red'}">${a.score} / ${a.total} (${Math.round(a.score/a.total*100)}%)</span>
-          </div>
+          <span class="tag ${a.score/a.total >= 0.75 ? 'green' : 'red'}">${a.score} / ${a.total} (${Math.round(a.score/a.total*100)}%)</span>
         </div>
       `).join('') : '<div class="empty">还没有交卷记录，完成一套练习后会自动记录在这里。</div>'}
-
       <div class="sec-head">
         <h2>本科三色错题本（未攻克 ${ms.filter(x => !x.mastered).length} / 共 ${ms.length}）</h2>
       </div>
@@ -90,6 +112,36 @@ window.IeltsApp = window.IeltsApp || {};
     if(rState.timerId){ clearInterval(rState.timerId); rState.timerId = null; }
   }
 
+  function startReadingTimer(){
+    stopReadingTimer();
+    rState.timerId = setInterval(() => {
+      if(rState.timerSec > 0){
+        rState.timerSec--;
+        const el = document.getElementById('rTimerDisp');
+        if(el) el.textContent = fmtTime(rState.timerSec);
+      }else{
+        stopReadingTimer();
+        App.toast('⏰ 阅读计时结束！点右下角「查答案」核对');
+      }
+    }, 1000);
+  }
+
+  function updateReadingDots(set){
+    const allQs = set.groups.flatMap(g => g.questions);
+    allQs.forEach(q => {
+      const dot = document.querySelector(`.bv-qdot[data-jump-q="${q.id}"]`);
+      if(!dot) return;
+      const ua = (rState.answers[q.id] || '').trim();
+      dot.className = 'bv-qdot';
+      if(rState.submitted){
+        const ok = q.answer.some(a => a.toLowerCase() === ua.toLowerCase());
+        dot.classList.add(ok ? 'ok' : 'bad');
+      }else if(ua){
+        dot.classList.add('done');
+      }
+    });
+  }
+
   function renderReading(){
     const root = document.getElementById('view-reading');
     if(!root) return;
@@ -99,6 +151,7 @@ window.IeltsApp = window.IeltsApp || {};
       return;
     }
     stopReadingTimer();
+    setDockActive(false);
 
     const rAtt = App.Store.state.attempts.filter(a => a.skill === 'reading');
     const rMistakes = App.Store.state.mistakes.filter(m => m.skill === 'reading' && !m.mastered).length;
@@ -106,19 +159,17 @@ window.IeltsApp = window.IeltsApp || {};
     root.innerHTML = `
       <div class="hero-header">
         <div>
-          <div class="kicker">Reading Studio · BurningVocab Paper Experience</div>
+          <div class="kicker">Reading Studio · BurningVocab Silky Paper Mode</div>
           <h1>📖 雅思阅读真题工作台</h1>
-          <p class="sub">采用燃烧词汇式原卷排版与机考左右分屏：阅读时选中任意单词可<strong>荧光笔高亮</strong>或<strong>一键收入左下角生词本（自动带原句）</strong>，交卷后自动判分并沉淀三色错题。</p>
+          <p class="sub">1:1 对标燃烧词汇真题体验：<strong>多色荧光笔 + 下划线 + 一键撤销 + 缩放排版 + 底部常驻题号跳板与查答案条</strong>，选中任意词自动收进左下角生词本。</p>
         </div>
         <span class="tag reading">已练 ${rAtt.length} 次 · 待攻克错题 ${rMistakes}</span>
       </div>
-
       <div class="subtabs">
         <button class="subtab ${rState.tab==='papers'?'active':''}" data-rtab="papers">真题试卷 (${App.READING_SETS.length} 套)</button>
         <button class="subtab ${rState.tab==='history'?'active':''}" data-rtab="history">历史记录与错题 (${rMistakes})</button>
         <button class="subtab ${rState.tab==='guide'?'active':''}" data-rtab="guide">一遍过与 YNNG 攻略</button>
       </div>
-
       <div id="readingBody"></div>
     `;
 
@@ -137,7 +188,7 @@ window.IeltsApp = window.IeltsApp || {};
           <h3 style="font-size:16px;font-weight:700">${esc(set.title)}</h3>
           <div class="paper-preview"><strong>A</strong> ${esc(set.paragraphs[0].text)}</div>
           <div style="font-size:12.5px;color:var(--ink-2)">💡 ${esc(set.tip)}</div>
-          <div style="margin-top:auto;padding-top:6px"><button class="btn dark-cta" style="height:36px;font-size:13px;padding:0 18px">开始模拟试卷 →</button></div>
+          <div style="margin-top:auto;padding-top:6px"><button class="btn dark-cta" style="height:36px;font-size:13px;padding:0 18px">进入沉浸原卷 →</button></div>
         </div>
       `).join('')}</div>`;
       body.querySelectorAll('[data-open-r]').forEach(c => c.addEventListener('click', () => {
@@ -146,6 +197,7 @@ window.IeltsApp = window.IeltsApp || {};
         rState.answers = {};
         rState.submitted = false;
         rState.timerSec = set.minutes * 60;
+        hlUndoStack = [];
         startReadingTimer();
         renderReading();
       }));
@@ -159,46 +211,32 @@ window.IeltsApp = window.IeltsApp || {};
     }
   }
 
-  function startReadingTimer(){
-    stopReadingTimer();
-    rState.timerId = setInterval(() => {
-      if(rState.timerSec > 0){
-        rState.timerSec--;
-        const el = document.getElementById('rTimerDisp');
-        if(el) el.textContent = fmtTime(rState.timerSec);
-      }else{
-        stopReadingTimer();
-        App.toast('⏰ 阅读计时结束！建议交卷核对');
-      }
-    }, 1000);
-  }
-
   function renderReadingExam(root){
     const set = App.READING_SETS.find(x => x.id === rState.activeSetId);
     const allQs = set.groups.flatMap(g => g.questions);
 
     root.innerHTML = `
-      <div class="exam-bar">
-        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-          <button class="btn sm" id="btnExitR">← 返回试卷列表</button>
-          <strong style="font-size:14px">${esc(set.title)}</strong>
+      <div class="exam-tool-strip">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <button class="btn sm" id="btnExitR">← 返回列表</button>
+          <strong style="font-size:13.5px">${esc(set.title)}</strong>
         </div>
-        <div style="display:flex;align-items:center;gap:10px">
-          <span class="exam-timer" id="rTimerDisp">${fmtTime(rState.timerSec)}</span>
-          ${rState.submitted
-            ? `<button class="btn sm" id="btnRetryR">↺ 重新刷题</button>`
-            : `<button class="btn amber" id="btnSubmitR" style="height:34px">交卷自动判分</button>`}
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <span style="font-size:11.5px;color:var(--ink-3)">画笔：</span>
+          ${['yellow','green','blue','red'].map(c => `<button class="hl-swatch hl-${c} ${rState.hlColor===c?'active':''}" data-hlc="${c}" title="高亮颜色：${c}"></button>`).join('')}
+          <button class="btn sm ${rState.hlColor==='underline'?'accent':''}" data-hlc="underline" title="下划线模式">U̲</button>
+          <button class="btn sm" id="btnHlUndo" title="撤销上一次高亮">↩ 撤销</button>
+          <span style="color:var(--line-strong)">|</span>
+          <button class="btn sm" id="btnZoomOut">A-</button>
+          <span style="font-family:var(--font-mono);font-size:11.5px;min-width:38px;text-align:center">${rState.zoom}%</span>
+          <button class="btn sm" id="btnZoomIn">A+</button>
         </div>
-      </div>
-
-      <div style="font-size:12.5px;color:var(--warm);background:var(--warm-soft);padding:8px 12px;border-radius:8px;margin-bottom:12px">
-        💡 ${esc(set.tip)} &nbsp;|&nbsp; <strong>划词提示</strong>：在左侧文章选中任意英文词，可一键高亮或收入左下角「生词本」。
       </div>
 
       <div class="split-pane">
-        <div class="pane" id="readingPassagePane">
+        <div class="pane" id="readingPassagePane" style="font-size:${(15.5 * rState.zoom / 100).toFixed(1)}px">
           <div class="passage-title">${esc(set.title)}</div>
-          ${set.paragraphs.map(p => `<p class="passage-para" data-pid="${esc(p.id)}"><span class="p-lbl">${esc(p.id)}</span>${esc(p.text)}</p>`).join('')}
+          ${set.paragraphs.map(p => `<p class="passage-para" style="font-size:1em" data-pid="${esc(p.id)}"><span class="p-lbl">${esc(p.id)}</span>${esc(p.text)}</p>`).join('')}
         </div>
 
         <div class="pane" id="readingQuestionsPane">
@@ -210,7 +248,7 @@ window.IeltsApp = window.IeltsApp || {};
               const isOk = rState.submitted && q.answer.some(a => a.toLowerCase() === ua.toLowerCase());
               const cls = rState.submitted ? (isOk ? 'correct' : 'wrong') : '';
               return `
-                <div class="q-item ${cls}" data-qid="${esc(q.id)}">
+                <div class="q-item ${cls}" id="qcard_${esc(q.id)}" data-qid="${esc(q.id)}">
                   <div class="q-stem"><strong>${q.num}.</strong> ${esc(q.stem)}</div>
                   ${g.type === 'input' ? `
                     <input class="q-input" data-rinput="${esc(q.id)}" value="${esc(ua)}" placeholder="输入答案..." ${rState.submitted?'disabled':''}>
@@ -231,14 +269,51 @@ window.IeltsApp = window.IeltsApp || {};
       </div>
     `;
 
-    document.getElementById('btnExitR').addEventListener('click', () => {
-      stopReadingTimer(); rState.activeSetId = null; renderReading();
+    // Mount BurningVocab-style fixed bottom dock
+    const dock = mountDock(`
+      <div style="display:flex;align-items:center;gap:10px">
+        <span class="exam-timer" id="rTimerDisp" style="font-size:14px">${fmtTime(rState.timerSec)}</span>
+      </div>
+      <div class="bv-qdots">
+        ${allQs.map(q => `<button class="bv-qdot" data-jump-q="${q.id}" title="跳到第 ${q.num} 题">${q.num}</button>`).join('')}
+      </div>
+      <div style="display:flex;align-items:center;gap:8px">
+        ${rState.submitted
+          ? `<button class="btn sm" id="btnDockRetryR">↺ 重做</button>`
+          : `<button class="btn amber" id="btnDockSubmitR" style="height:36px">查答案</button>`}
+      </div>
+    `);
+    updateReadingDots(set);
+
+    document.getElementById('btnExitR').addEventListener('click', () => { stopReadingTimer(); setDockActive(false); rState.activeSetId = null; renderReading(); });
+    document.getElementById('btnZoomOut').addEventListener('click', () => { rState.zoom = Math.max(85, rState.zoom - 10); renderReading(); });
+    document.getElementById('btnZoomIn').addEventListener('click', () => { rState.zoom = Math.min(130, rState.zoom + 10); renderReading(); });
+    root.querySelectorAll('[data-hlc]').forEach(b => b.addEventListener('click', () => {
+      rState.hlColor = b.dataset.hlc;
+      App.currentHlClass = rState.hlColor;
+      root.querySelectorAll('[data-hlc]').forEach(x => x.classList.toggle('active', x === b && x.classList.contains('hl-swatch')));
+      const uBtn = root.querySelector('[data-hlc="underline"]');
+      if(uBtn) uBtn.classList.toggle('accent', rState.hlColor === 'underline');
+    }));
+    App.currentHlClass = rState.hlColor;
+    document.getElementById('btnHlUndo').addEventListener('click', () => {
+      const last = hlUndoStack.pop();
+      if(last && last.parentNode){
+        last.replaceWith(document.createTextNode(last.textContent));
+      }else{
+        App.toast('没有可撤销的高亮');
+      }
     });
-    document.getElementById('btnRetryR')?.addEventListener('click', () => {
+
+    dock.querySelectorAll('[data-jump-q]').forEach(d => d.addEventListener('click', () => {
+      const card = document.getElementById('qcard_' + d.dataset.jumpQ);
+      if(card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }));
+    document.getElementById('btnDockRetryR')?.addEventListener('click', () => {
       rState.answers = {}; rState.submitted = false; rState.timerSec = set.minutes * 60;
       startReadingTimer(); renderReading();
     });
-    document.getElementById('btnSubmitR')?.addEventListener('click', () => {
+    document.getElementById('btnDockSubmitR')?.addEventListener('click', () => {
       stopReadingTimer();
       rState.submitted = true;
       let score = 0;
@@ -252,55 +327,80 @@ window.IeltsApp = window.IeltsApp || {};
       App.Store.state.attempts.unshift({ id: App.Store.uid('att'), skill:'reading', setId:set.id, title:set.title, score, total:allQs.length, date:now });
       App.Store.save();
       renderReading();
-      App.toast(`交卷完成：${score} / ${allQs.length}，错题已自动存入本科错题本`);
+      App.toast(`查答案完成：${score} / ${allQs.length}，错题已自动入库`);
     });
 
     root.querySelectorAll('[data-rinput]').forEach(inp => {
-      inp.addEventListener('input', e => { rState.answers[inp.dataset.rinput] = e.target.value; });
+      inp.addEventListener('input', e => {
+        rState.answers[inp.dataset.rinput] = e.target.value;
+        updateReadingDots(set);
+      });
     });
     root.querySelectorAll('[data-ropt]').forEach(btn => {
       btn.addEventListener('click', () => {
         if(rState.submitted) return;
         rState.answers[btn.dataset.ropt] = btn.dataset.val;
-        const wrap = btn.closest('.q-options');
-        wrap.querySelectorAll('.q-opt').forEach(b => b.classList.toggle('selected', b === btn));
+        btn.closest('.q-options').querySelectorAll('.q-opt').forEach(b => b.classList.toggle('selected', b === btn));
+        updateReadingDots(set);
       });
     });
 
-    // Enable BurningVocab-style text selection popover on passage pane
+    App.onHighlightCreated = markEl => hlUndoStack.push(markEl);
     App.attachSelectionPopover(document.getElementById('readingPassagePane'));
   }
 
   /* ==================== LISTENING VIEW ==================== */
   function stopSpeech(){
     try{ window.speechSynthesis && window.speechSynthesis.cancel(); }catch(e){}
+    const audioEl = document.getElementById('localAudioEl');
+    if(audioEl){ try{ audioEl.pause(); }catch(e){} }
     lState.speakingIdx = -1;
+    lState.isPlaying = false;
   }
 
   function speakTranscriptFrom(lines, startIdx){
-    if(!window.speechSynthesis){ App.toast('当前浏览器不支持原生语音合成，请拖入本地 MP3 音频'); return; }
+    if(!window.speechSynthesis){ App.toast('请挂载本地 MP3 音频'); return; }
     stopSpeech();
     const voices = window.speechSynthesis.getVoices();
     const ukVoice = voices.find(v => /en-GB/i.test(v.lang)) || voices.find(v => /^en/i.test(v.lang));
     let idx = startIdx;
+    lState.isPlaying = true;
+    const playBtn = document.getElementById('bvListenPlayBtn');
+    if(playBtn) playBtn.textContent = '⏸';
+
     function next(){
-      if(idx >= lines.length){ lState.speakingIdx = -1; updateTranscriptHighlight(); return; }
+      if(!lState.isPlaying || idx >= lines.length){
+        lState.speakingIdx = -1; lState.isPlaying = false;
+        const pb = document.getElementById('bvListenPlayBtn');
+        if(pb) pb.textContent = '▶';
+        updateTranscriptHighlight(lines.length);
+        return;
+      }
       lState.speakingIdx = idx;
-      updateTranscriptHighlight();
+      updateTranscriptHighlight(lines.length);
       const u = new SpeechSynthesisUtterance(lines[idx]);
       if(ukVoice) u.voice = ukVoice;
       u.lang = ukVoice ? ukVoice.lang : 'en-GB';
       u.rate = lState.rate;
-      u.onend = () => { if(lState.speakingIdx === idx){ idx++; next(); } };
+      u.onend = () => { if(lState.isPlaying && lState.speakingIdx === idx){ idx++; next(); } };
       window.speechSynthesis.speak(u);
     }
     next();
   }
 
-  function updateTranscriptHighlight(){
+  function updateTranscriptHighlight(total){
     document.querySelectorAll('.t-line').forEach(el => {
       el.classList.toggle('speaking', Number(el.dataset.lidx) === lState.speakingIdx);
     });
+    const prog = document.getElementById('bvListenFill');
+    const lbl = document.getElementById('bvListenProgress');
+    if(prog && total){
+      const pct = lState.speakingIdx >= 0 ? Math.round(((lState.speakingIdx + 1) / total) * 100) : 0;
+      prog.style.width = pct + '%';
+    }
+    if(lbl && total){
+      lbl.textContent = lState.speakingIdx >= 0 ? `${lState.speakingIdx + 1}/${total}句` : `0/${total}句`;
+    }
   }
 
   function renderListening(){
@@ -312,6 +412,7 @@ window.IeltsApp = window.IeltsApp || {};
       return;
     }
     stopSpeech();
+    setDockActive(false);
 
     const lAtt = App.Store.state.attempts.filter(a => a.skill === 'listening');
     const lMistakes = App.Store.state.mistakes.filter(m => m.skill === 'listening' && !m.mastered).length;
@@ -319,19 +420,17 @@ window.IeltsApp = window.IeltsApp || {};
     root.innerHTML = `
       <div class="hero-header">
         <div>
-          <div class="kicker">Listening Studio · Three-Pass Intensive Method</div>
+          <div class="kicker">Listening Studio · BurningVocab Bottom Player Dock</div>
           <h1>🎧 雅思听力精听工作台</h1>
-          <p class="sub">落实「1.0x 盲听做题 → 逐句精听跟读 → 1.25x 倍速磨耳朵」三遍闭环。支持英音 TTS 零依赖朗读与<strong>本地 MP3/M4A 音频挂载</strong>，严格校验单复数零容错。</p>
+          <p class="sub">1:1 复刻燃烧词汇<strong>底部常驻听力播放器条</strong>（播放 / 进度条 / 倍速循环 / 听力原文 / 查答案），支持 <code>0.75x–1.5x</code> 逐句点击精听与本地 MP3 挂载。</p>
         </div>
         <span class="tag listening">已练 ${lAtt.length} 次 · 待攻克错题 ${lMistakes}</span>
       </div>
-
       <div class="subtabs">
         <button class="subtab ${lState.tab==='papers'?'active':''}" data-ltab="papers">精听题库 (${App.LISTENING_SETS.length} 节 · 30 题)</button>
         <button class="subtab ${lState.tab==='history'?'active':''}" data-ltab="history">历史记录与错题 (${lMistakes})</button>
         <button class="subtab ${lState.tab==='guide'?'active':''}" data-ltab="guide">滚雪球与三色精听攻略</button>
       </div>
-
       <div id="listeningBody"></div>
     `;
 
@@ -346,7 +445,7 @@ window.IeltsApp = window.IeltsApp || {};
           <span class="tag listening">${set.questions.length} 题</span>
           <h3 style="font-size:15.5px;font-weight:700">${esc(set.title)}</h3>
           <p style="font-size:12.5px;color:var(--ink-2)">${esc(set.instruction)}</p>
-          <div style="margin-top:auto;padding-top:8px"><button class="btn dark-cta" style="height:36px;font-size:13px;padding:0 16px">进入精听模式 →</button></div>
+          <div style="margin-top:auto;padding-top:8px"><button class="btn dark-cta" style="height:36px;font-size:13px;padding:0 16px">▶ 进入精听做题</button></div>
         </div>
       `).join('')}</div>`;
       body.querySelectorAll('[data-open-l]').forEach(c => c.addEventListener('click', () => {
@@ -371,29 +470,14 @@ window.IeltsApp = window.IeltsApp || {};
     const set = App.LISTENING_SETS.find(x => x.id === lState.activeSetId);
 
     root.innerHTML = `
-      <div class="exam-bar">
-        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-          <button class="btn sm" id="btnExitL">← 返回听力列表</button>
-          <strong style="font-size:14px">${esc(set.title)}</strong>
-        </div>
+      <div class="exam-tool-strip">
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-          <button class="btn sm" id="btnToggleScript">${lState.showScript ? '🙈 隐藏原文（盲听）' : '📄 显示原文（精听划词）'}</button>
-          ${lState.submitted
-            ? `<button class="btn sm" id="btnRetryL">↺ 重做</button>`
-            : `<button class="btn amber" id="btnSubmitL" style="height:34px">交卷判分</button>`}
-        </div>
-      </div>
-
-      <div class="audio-strip">
-        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-          <button class="btn accent sm" id="btnPlayTTS">▶ 英音朗读全文</button>
-          <button class="btn sm" id="btnStopTTS">⏹ 停止</button>
-          <span style="font-size:12px;color:var(--ink-3)">倍速：</span>
-          ${[0.75, 1.0, 1.25].map(r => `<button class="btn sm ${lState.rate===r?'accent':''}" data-rate="${r}">${r}x</button>`).join('')}
+          <button class="btn sm" id="btnExitL">← 返回列表</button>
+          <strong style="font-size:13.5px">${esc(set.title)}</strong>
         </div>
         <div style="display:flex;align-items:center;gap:8px">
           <label class="btn sm" style="cursor:pointer">📂 挂载本地 MP3/M4A<input type="file" id="localAudioInput" accept="audio/*" style="display:none"></label>
-          ${lState.audioUrl ? `<audio id="localAudioEl" controls src="${lState.audioUrl}" style="height:32px"></audio>` : ''}
+          ${lState.audioUrl ? `<audio id="localAudioEl" controls src="${lState.audioUrl}" style="height:28px"></audio>` : ''}
         </div>
       </div>
 
@@ -406,7 +490,7 @@ window.IeltsApp = window.IeltsApp || {};
             const isOk = lState.submitted && q.answer.some(a => a.toLowerCase() === norm);
             const cls = lState.submitted ? (isOk ? 'correct' : 'wrong') : '';
             return `
-              <div class="q-item ${cls}">
+              <div class="q-item ${cls}" id="lcard_${esc(q.id)}">
                 <div class="q-stem"><strong>${q.num}.</strong> ${esc(q.stem)}</div>
                 ${q.type === 'input' ? `
                   <input class="q-input" data-linput="${esc(q.id)}" value="${esc(ua)}" placeholder="输入单词/数字（注意单复数）..." ${lState.submitted?'disabled':''}>
@@ -426,35 +510,52 @@ window.IeltsApp = window.IeltsApp || {};
 
         ${lState.showScript ? `
           <div class="pane" id="listeningScriptPane">
-            <div style="font-family:var(--font-mono);font-size:11px;color:var(--sk-listening-fg);font-weight:700;margin-bottom:8px">点击任意一句从该句开始精听 · 划词可一键收入生词本</div>
+            <div style="font-family:var(--font-mono);font-size:11px;color:var(--sk-listening-fg);font-weight:700;margin-bottom:8px">点击任意一句从该句精听 · 划词可收入左下角生词本</div>
             ${set.transcript.map((line, i) => `<div class="t-line ${lState.speakingIdx===i?'speaking':''}" data-lidx="${i}">${esc(line)}</div>`).join('')}
           </div>
         ` : ''}
       </div>
     `;
 
-    document.getElementById('btnExitL').addEventListener('click', () => {
-      stopSpeech(); lState.activeSetId = null; renderListening();
+    // Mount BurningVocab-style bottom audio dock
+    mountDock(`
+      <div style="display:flex;align-items:center;gap:10px">
+        <button class="bv-play-btn" id="bvListenPlayBtn" title="播放/暂停听力">${lState.isPlaying ? '⏸' : '▶'}</button>
+        <span style="font-family:var(--font-mono);font-size:12px;color:var(--ink-2);min-width:52px" id="bvListenProgress">${lState.speakingIdx>=0 ? (lState.speakingIdx+1)+'/'+set.transcript.length+'句' : '0/'+set.transcript.length+'句'}</span>
+      </div>
+      <div class="bv-progress-wrap">
+        <div class="bv-progress-track"><div class="bv-progress-fill" id="bvListenFill" style="width:${lState.speakingIdx>=0 ? Math.round((lState.speakingIdx+1)/set.transcript.length*100) : 0}%"></div></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <button class="btn sm" id="bvRateCycle" title="点击切换倍速">${lState.rate}x</button>
+        <button class="btn sm ${lState.showScript?'accent':''}" id="bvScriptToggle">听力原文</button>
+        ${lState.submitted
+          ? `<button class="btn sm" id="bvListenRetry">↺ 重做</button>`
+          : `<button class="btn amber" id="bvListenCheck" style="height:36px">查答案</button>`}
+      </div>
+    `);
+
+    document.getElementById('btnExitL').addEventListener('click', () => { stopSpeech(); setDockActive(false); lState.activeSetId = null; renderListening(); });
+    document.getElementById('bvListenPlayBtn').addEventListener('click', () => {
+      if(lState.isPlaying) stopSpeech();
+      else speakTranscriptFrom(set.transcript, Math.max(0, lState.speakingIdx));
+      document.getElementById('bvListenPlayBtn').textContent = lState.isPlaying ? '⏸' : '▶';
     });
-    document.getElementById('btnToggleScript').addEventListener('click', () => {
-      lState.showScript = !lState.showScript; renderListening();
-    });
-    document.getElementById('btnPlayTTS').addEventListener('click', () => speakTranscriptFrom(set.transcript, 0));
-    document.getElementById('btnStopTTS').addEventListener('click', () => { stopSpeech(); updateTranscriptHighlight(); });
-    root.querySelectorAll('[data-rate]').forEach(b => b.addEventListener('click', () => {
-      lState.rate = Number(b.dataset.rate);
+    document.getElementById('bvRateCycle').addEventListener('click', () => {
+      const rates = [0.75, 1.0, 1.25, 1.5];
+      lState.rate = rates[(rates.indexOf(lState.rate) + 1) % rates.length];
       const audioEl = document.getElementById('localAudioEl');
       if(audioEl) audioEl.playbackRate = lState.rate;
-      renderListening();
-    }));
+      document.getElementById('bvRateCycle').textContent = lState.rate + 'x';
+      App.toast(`已切换播放倍速：${lState.rate}x`);
+    });
+    document.getElementById('bvScriptToggle').addEventListener('click', () => { lState.showScript = !lState.showScript; renderListening(); });
     document.getElementById('localAudioInput').addEventListener('change', e => {
       const f = e.target.files[0];
       if(f){ lState.audioUrl = URL.createObjectURL(f); renderListening(); App.toast('已挂载本地音频：' + f.name); }
     });
-    document.getElementById('btnRetryL')?.addEventListener('click', () => {
-      lState.answers = {}; lState.submitted = false; renderListening();
-    });
-    document.getElementById('btnSubmitL')?.addEventListener('click', () => {
+    document.getElementById('bvListenRetry')?.addEventListener('click', () => { lState.answers = {}; lState.submitted = false; renderListening(); });
+    document.getElementById('bvListenCheck')?.addEventListener('click', () => {
       stopSpeech();
       lState.submitted = true;
       lState.showScript = true;
@@ -492,5 +593,6 @@ window.IeltsApp = window.IeltsApp || {};
 
   App.renderReading = renderReading;
   App.renderListening = renderListening;
-  App.stopListeningTTS = stopSpeech;
+  App.stopListeningTTS = () => { stopSpeech(); setDockActive(false); };
+  App.clearBottomDock = () => setDockActive(false);
 })(window.IeltsApp);

@@ -36,6 +36,9 @@ window.IeltsApp = window.IeltsApp || {};
     if(currentView === 'listening' && view !== 'listening' && App.stopListeningTTS){
       App.stopListeningTTS();
     }
+    if(view !== 'reading' && view !== 'listening' && App.clearBottomDock){
+      App.clearBottomDock();
+    }
     currentView = view;
     hideSelPop();
     document.querySelectorAll('.nav-tab').forEach(b => b.classList.toggle('active', b.dataset.view === view));
@@ -165,8 +168,10 @@ window.IeltsApp = window.IeltsApp || {};
       try{
         if(selContext.range){
           const mark = document.createElement('mark');
-          mark.className = 'user-hl';
+          const cls = App.currentHlClass || 'yellow';
+          mark.className = 'user-hl ' + cls;
           selContext.range.surroundContents(mark);
+          if(App.onHighlightCreated) App.onHighlightCreated(mark);
         }
       }catch(e){ App.toast('跨段落选区请分段高亮'); }
       window.getSelection()?.removeAllRanges();

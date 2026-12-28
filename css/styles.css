@@ -455,6 +455,61 @@ mark.user-hl{background:var(--hl-bg);color:inherit;padding:0 2px;border-radius:3
 .field textarea{min-height:74px;resize:vertical}
 .field input:focus,.field textarea:focus,.field select:focus{outline:none;border-color:var(--cta-amber)}
 
+/* ---------- BurningVocab Silky Exam Dock & Multi-Color Highlights ---------- */
+.exam-tool-strip{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  padding:8px 12px;margin-bottom:10px;border-radius:10px;
+  background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow-sm);
+}
+.hl-swatch{
+  width:20px;height:20px;border-radius:99px;border:2px solid transparent;cursor:pointer;
+  transition:transform .12s;
+}
+.hl-swatch:hover{transform:scale(1.12)}
+.hl-swatch.active{border-color:var(--ink)}
+.hl-yellow{background:#ffe97a}
+.hl-green{background:#a7f3d0}
+.hl-blue{background:#bae6fd}
+.hl-red{background:#fecaca}
+mark.user-hl{padding:0 2px;border-radius:3px;cursor:pointer;color:inherit}
+mark.user-hl.yellow{background:#fff0a6}
+mark.user-hl.green{background:#bbf7d0}
+mark.user-hl.blue{background:#bae6fd}
+mark.user-hl.red{background:#fecaca}
+mark.user-hl.underline{background:transparent;border-bottom:2px solid var(--cta-amber);border-radius:0}
+[data-theme="dark"] mark.user-hl.yellow{background:#66581c}
+[data-theme="dark"] mark.user-hl.green{background:#1d543a}
+[data-theme="dark"] mark.user-hl.blue{background:#1c4766}
+[data-theme="dark"] mark.user-hl.red{background:#662626}
+
+.bv-bottom-dock{
+  position:fixed;left:0;right:0;bottom:0;z-index:90;height:58px;
+  background:color-mix(in srgb,var(--surface) 95%,transparent);
+  backdrop-filter:blur(14px);border-top:1px solid var(--line-strong);
+  box-shadow:0 -6px 24px rgba(0,0,0,.08);
+  padding:0 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;
+}
+.bv-play-btn{
+  width:38px;height:38px;border-radius:99px;background:var(--cta-dark);color:var(--surface);
+  display:grid;place-items:center;font-size:14px;flex-shrink:0;transition:transform .12s;
+}
+.bv-play-btn:hover{transform:scale(1.06)}
+.bv-qdots{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;max-width:44vw;padding:2px 0}
+.bv-qdots::-webkit-scrollbar{display:none}
+.bv-qdot{
+  min-width:24px;height:24px;border-radius:99px;font-family:var(--font-mono);font-size:11px;
+  border:1px solid var(--line-strong);background:var(--ground);color:var(--ink-3);
+  display:grid;place-items:center;flex-shrink:0;transition:all .12s;
+}
+.bv-qdot.done{background:var(--cta-dark);border-color:var(--cta-dark);color:var(--surface);font-weight:700}
+.bv-qdot.ok{background:var(--accent);border-color:var(--accent);color:#fff}
+.bv-qdot.bad{background:var(--danger);border-color:var(--danger);color:#fff}
+.bv-progress-wrap{flex:1;display:flex;align-items:center;gap:8px;min-width:120px}
+.bv-progress-track{flex:1;height:5px;border-radius:99px;background:var(--surface-3);overflow:hidden;cursor:pointer}
+.bv-progress-fill{height:100%;background:var(--cta-amber);border-radius:99px;transition:width .25s ease}
+.has-bv-dock .vocab-fab{bottom:70px}
+.has-bv-dock .wrap{padding-bottom:110px}
+
 .toast{
   position:fixed;bottom:22px;right:22px;z-index:200;background:#111111;color:#fff;
   padding:10px 16px;border-radius:8px;font-size:12.5px;font-weight:500;box-shadow:var(--shadow-lg);
