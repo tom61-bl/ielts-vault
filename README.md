@@ -1,35 +1,47 @@
-# IELTS Studio · 个人雅思全科学习工作台
+# IELTS Vault (IELTS Studio) · 个人雅思全科学习工作台
 
-零构建、离线可用、数据全本地的个人雅思四科练习工作台（编辑部纸墨风）。单入口 `index.html`，兼容双击 `file://` 打开与 GitHub Pages 部署。
+> **Zero-Build Local IELTS Workbench: Split-Screen Reading Practice, Highlight-to-Vocab, 3-Pass Intensive Listening, SRS Flashcards, Timed Writing & 26 Speaking Blueprints.**
+> **零构建本地雅思全科学习工作台：真题分屏实战、划词收生词、三遍精听、三色错题本、SRS 闪卡、写作计时批改与 26 口语骨架。**
 
-## 六大模块
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-1F6F5C?style=for-the-badge)](https://tom61-bl.github.io/ielts-vault/)
+[![Companion App](https://img.shields.io/badge/Companion-ielts--trainer-265D8F?style=for-the-badge)](https://github.com/tom61-bl/ielts-trainer)
+[![License: MIT](https://img.shields.io/badge/License-MIT-A87619?style=for-the-badge)](LICENSE)
+[![CI](https://github.com/tom61-bl/ielts-vault/actions/workflows/ci.yml/badge.svg)](https://github.com/tom61-bl/ielts-vault/actions/workflows/ci.yml)
 
-- **仪表盘**：累计刷题次数、阅读/听力平均正确率、待攻克错题、待复习生词、口语打卡进度、写作草稿数，附今日推荐任务与最近做题记录。
-- **真题实战**
-  - 阅读：左原文右题目分屏，划词可高亮 / 收生词（自动带语境原句）/ 复制；题号导航条、🚩 存疑标记、倒计时可暂停；交卷后逐题着色并展开答案与解析。
-  - 听力：盲听 → 逐句精听 → 对照原文三遍法；支持浏览器英式语音合成（0.8x / 1x / 1.25x / 1.5x，点句播放）与载入本地 mp3；填空归一化但**单复数零容错**。
-  - 写作：Task 1 / Task 2 计时、实时词数达标提示、停笔 3 秒自动存草稿、历史快照、侧边攻略抽屉、5 条语法红线自查清单。
-- **三色错题本**：答错自动入库，🔴 没听清没读懂 / 🔵 陷阱改口 / 🟢 同义替换一键归因，支持复盘笔记、标记攻克、手动补录纸质书错题。
-- **单词本**：语境生词列表 + SRS 闪卡（生疏 10 分钟 → 模糊 +1 天 → 掌握 +3 / +7 天）+ 听音拼写默写（拼错逐字符标红）。
-- **口语库**：26 个高分骨架 + 10 篇完整范文（含护理专业迁移），英式朗读、收藏、熟练度、自建骨架、随机抽题、30 天打卡墙。
-- **攻略速查**：四科技法卡片、原始分 → Band 换算表、官方样卷范文与考官评语锚点。
+![IELTS Vault Preview](./docs/assets/preview.png)
 
-## 题库来源
+## 🔗 Companion App / 配套应用
 
-阅读 3 篇 40 题、听力 4 部分 40 题及全部答案解析逐字录入自 ClayLingua 官方模拟卷；写作范文与考官评语录入自 IELTS 官方样卷；两张 Task 1 图表存于 `assets/`。口语骨架与范文继承自旧版资料库，首次打开会自动无损迁移旧 `localStorage` 数据。
+Looking for the full-stack Next.js interactive IELTS speaking & writing trainer? Check out **[`tom61-bl/ielts-trainer`](https://github.com/tom61-bl/ielts-trainer)** — designed to pair cleanly with this zero-build local knowledge vault.
 
-## AI 批改（可选 · BYOK）
+想要体验 Next.js 全栈交互式雅思训练应用？欢迎前往配套项目 **[`tom61-bl/ielts-trainer`](https://github.com/tom61-bl/ielts-trainer)**。
 
-写作页支持 DeepSeek 四维证据批改。密钥独立存于本机浏览器 `ielts_deepseek_key`，**不会写入导出的 JSON 备份**。未配置密钥时，写作、计时、草稿、自查清单等全部功能照常可用。
+## ✨ Highlights / 核心特性
 
-## 数据与隐私
+- **All-in-One Local Workbench / 全科本地工作台**：Split-screen reading passages with instant text highlight & vocabulary capture, 3-pass intensive listening, and 3-color mistake notebook.
+- **SRS Flashcards & 30-Day Tracker / SRS 间隔重复 + 30 天打卡**：Built-in spaced repetition queue, 26 speaking skeleton templates, and Task 1/2 writing charts (`assets/chart-population.png`, `assets/chart-recycling.png`).
+- **Dark/Light Editorial Theme / 日夜护眼主题**：Warm paper aesthetic with full JSON export/import backup and zero server lock-in.
 
-所有学习数据仅存于浏览器 `localStorage`（`ielts_studio_v2`），不上传任何服务器。通过右上角 💾 可导出 / 导入 JSON 备份，或按模板导入自定义题包。
+## 🚀 Quick Start / 快速开始
 
-## 本地打开
+- **Online / 在线使用**: [https://tom61-bl.github.io/ielts-vault/](https://tom61-bl.github.io/ielts-vault/)
+- **Local / 本地运行**:
+  ```bash
+  git clone https://github.com/tom61-bl/ielts-vault.git
+  cd ielts-vault
+  # Open index.html in any modern browser
+  ```
 
-双击 `index.html` 即可，无需构建工具或后端服务。转发时请连同 `assets/` 目录一起发送。
+## 🧪 Verification / 自动化校验
 
-## 快捷键
+```bash
+node scripts/verify.mjs
+```
 
-`/` 聚焦搜索 · `Esc` 关闭弹窗与抽屉 · `Space` 翻转闪卡 · `Tab` 重播拼写发音 · `Enter` 提交拼写
+## 🌐 Portfolio / 作者作品集
+
+Part of **[@tom61-bl](https://github.com/tom61-bl)**'s Interactive Knowledge & Editorial Zines portfolio.
+
+## 📄 License
+
+[MIT License](LICENSE) © 2026 tom61-bl

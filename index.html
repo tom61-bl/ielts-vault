@@ -6,6 +6,15 @@
 <title>IELTS Studio · 个人雅思全科学习工作台</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232F5D45'/%3E%3Ctext x='16' y='22' font-family='Georgia,serif' font-size='15' font-weight='bold' fill='%23fff' text-anchor='middle'%3EIS%3C/text%3E%3C/svg%3E">
 <meta name="description" content="零构建本地雅思全科工作台：真题分屏实战、划词收生词、三遍精听、三色错题本、SRS 闪卡、写作计时与 AI 证据批改、26 口语骨架与 30 天打卡。">
+<meta name="theme-color" content="#1F6F5C">
+<meta property="og:type" content="website">
+<meta property="og:title" content="IELTS Studio · 个人雅思全科学习工作台">
+<meta property="og:description" content="零构建本地雅思全科工作台：真题分屏实战、划词收生词、三遍精听、三色错题本、SRS 闪卡与口语骨架。">
+<meta property="og:url" content="https://tom61-bl.github.io/ielts-vault/">
+<meta property="og:image" content="https://tom61-bl.github.io/ielts-vault/docs/assets/preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="IELTS Studio · 个人雅思全科学习工作台">
+<meta name="twitter:description" content="零构建本地雅思全科工作台：真题分屏实战、SRS 闪卡、三遍精听与 26 口语骨架。">
 <style>
 :root{
   --paper:#F7F5F0; --card:#FFFDF9; --surface-2:#F0EDE6; --surface-3:#E8E4DA;
@@ -319,6 +328,10 @@ textarea{width:100%;font-family:var(--serif);font-size:14px;line-height:1.8;padd
   .days{grid-template-columns:repeat(6,1fr)}
   .drawer-panel{width:100vw}
 }
+html,body{overflow-x:clip;max-width:100%}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.companion-link{font-size:12px;color:var(--accent);text-decoration:none;border:1px solid var(--line-strong);padding:4px 9px;border-radius:999px;font-weight:600;white-space:nowrap;transition:background .15s}
+.companion-link:hover{background:var(--accent-soft)}
 </style>
 </head>
 <body>
@@ -330,6 +343,7 @@ textarea{width:100%;font-family:var(--serif);font-size:14px;line-height:1.8;padd
   </div>
   <nav class="nav" id="mainNav"></nav>
   <div class="tools">
+    <a class="companion-link" href="https://github.com/tom61-bl/ielts-trainer" target="_blank" rel="noopener noreferrer" title="Companion Next.js IELTS Trainer App">IELTS Trainer ↗</a>
     <button class="tool-btn" id="btnAI" title="AI 设置">⚙️</button>
     <button class="tool-btn" id="btnData" title="数据备份与题包">💾</button>
     <button class="tool-btn" id="btnTheme" title="日夜切换">🌓</button>
